@@ -168,16 +168,40 @@ describe("Auditoría Integral de Producción — SEO, Rapidez, Activos, Limpieza
       }
     });
 
-    it("vercel.json incluye rewrites SPA, caché inmutable, HSTS y headers de seguridad", () => {
+    it("vercel.json incluye rewrites SPA sin conflicto cleanUrls, caché inmutable, HSTS y X-Robots-Tag solo en rutas privadas", () => {
       const vercel = JSON.parse(
         fs.readFileSync(path.join(FRONTEND_ROOT, "vercel.json"), "utf8"),
       );
-      expect(vercel.cleanUrls).toBe(true);
+      expect(vercel.cleanUrls).not.toBe(true);
       expect(vercel.trailingSlash).toBe(false);
-      expect(vercel.rewrites[0]).toEqual({
+      expect(vercel.rewrites).toContainEqual({
+        source: "/pasaporte",
+        destination: "/pasaporte.html",
+      });
+      expect(vercel.rewrites).toContainEqual({
+        source: "/bases",
+        destination: "/bases.html",
+      });
+      expect(vercel.rewrites).toContainEqual({
+        source: "/privacidad",
+        destination: "/privacidad.html",
+      });
+      expect(vercel.rewrites[vercel.rewrites.length - 1]).toEqual({
         source: "/(.*)",
         destination: "/index.html",
       });
+
+      const noIndexRules = vercel.headers.filter((h) =>
+        h.headers.some((item) => item.key === "X-Robots-Tag"),
+      );
+      const noIndexSources = noIndexRules.map((h) => h.source);
+      expect(noIndexSources).toContain("/org");
+      expect(noIndexSources).toContain("/stand");
+      expect(noIndexSources).toContain("/s/(.*)");
+      for (const src of noIndexSources) {
+        expect(src).not.toMatch(/\/\(.*\|s\)\(\.\*\)/);
+      }
+
       const headerKeys = vercel.headers.flatMap((h) =>
         h.headers.map((item) => item.key),
       );

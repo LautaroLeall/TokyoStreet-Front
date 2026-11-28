@@ -1,7 +1,18 @@
 {
-  "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
+    {
+      "source": "/pasaporte",
+      "destination": "/pasaporte.html"
+    },
+    {
+      "source": "/bases",
+      "destination": "/bases.html"
+    },
+    {
+      "source": "/privacidad",
+      "destination": "/privacidad.html"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"
@@ -45,7 +56,43 @@
       ]
     },
     {
-      "source": "/(org|stand|s)(.*)",
+      "source": "/org",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/org/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/stand",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/stand/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/s/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
