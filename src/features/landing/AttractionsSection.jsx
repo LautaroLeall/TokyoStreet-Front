@@ -39,7 +39,7 @@ export function AttractionsSection() {
   const ActiveIcon = ICON_MAP[activeItem?.icon] || Sparkles;
 
   return (
-    <ScrollPushSection id="atractivos" accent="cyan" className="py-16 sm:py-24">
+    <ScrollPushSection id="atractivos" accent="cyan" className="py-4 sm:py-8">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
           index="01"
@@ -51,7 +51,7 @@ export function AttractionsSection() {
 
         <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
           {/* Listado arquitectónico abierto (sin cajitas) */}
-          <StaggerGrid className="divide-y divide-cyan-300/18 border-y border-cyan-300/20 lg:col-span-8">
+          <StaggerGrid className="divide-y divide-cyan-300/20 border-y border-cyan-300/20 lg:col-span-8">
             {attractions.items.map((item, idx) => {
               const IconComponent = ICON_MAP[item.icon] || Sparkles;
               const isSelected = activeIdx === idx;

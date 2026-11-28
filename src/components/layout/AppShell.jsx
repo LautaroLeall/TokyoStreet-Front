@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { TopNavbar } from "@/components/layout/TopNavbar";
 import { CyberTokyoBackdrop } from "@/components/three/CyberTokyoBackdrop";
 import { isKnownAppRoute } from "@/routes/knownRoutes";
+import { trackSiteVisit } from "@/services/analyticsService";
 
 /**
  * Shell persistente de la aplicación:
@@ -10,7 +12,7 @@ import { isKnownAppRoute } from "@/routes/knownRoutes";
  * el contexto GPU al navegar, y oculta Navbar/Footer en la pantalla 404.
  */
 export function AppShell({ children }) {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const isLanding = pathname === "/";
   const isNotFound = !isKnownAppRoute(pathname);
   const isOperationalPanel =
@@ -20,6 +22,10 @@ export function AppShell({ children }) {
     pathname.startsWith("/stand/") ||
     pathname.startsWith("/s/");
   const hideNavAndFooter = isNotFound || isOperationalPanel;
+
+  useEffect(() => {
+    trackSiteVisit();
+  }, [pathname, hash]);
 
   return (
     <div className="relative flex min-h-dvh flex-col bg-navy-950 text-white">
@@ -33,8 +39,8 @@ export function AppShell({ children }) {
         <div
           className={
             isNotFound
-              ? "absolute inset-0 bg-gradient-to-b from-navy-950/30 via-navy-950/60 to-navy-950/88"
-              : "absolute inset-0 bg-gradient-to-b from-navy-950/35 via-navy-950/74 to-navy-950/92"
+              ? "absolute inset-0 bg-gradient-to-b from-navy-950/30 via-navy-950/60 to-navy-950/90"
+              : "absolute inset-0 bg-gradient-to-b from-navy-950/35 via-navy-950/75 to-navy-950/95"
           }
         />
       </div>

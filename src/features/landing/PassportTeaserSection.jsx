@@ -42,7 +42,7 @@ export function PassportTeaserSection() {
   });
 
   return (
-    <ScrollPushSection id="pasaporte" accent="cyan" className="py-16 sm:py-24">
+    <ScrollPushSection id="pasaporte" accent="cyan" className="py-4 sm:py-8">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
           {/* Columna Izquierda: Eje láser vertical abierto */}

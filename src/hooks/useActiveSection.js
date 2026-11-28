@@ -1,55 +1,91 @@
 import { useEffect, useState } from "react";
 
 /**
- * Observa las secciones visibles en pantalla para iluminar el enlace activo del Navbar.
+ * Determina con precisión matemática qué sección de la Landing está activa en pantalla,
+ * sin importar la altura de la sección (evita el fallo de IntersectionObserver con
+ * secciones altas como #concursos o #stands) y sincroniza al instante con el hash de la URL.
  */
 export function useActiveSection(sectionIds = [], enabled = true) {
-  const [activeId, setActiveId] = useState("");
+  const [activeId, setActiveId] = useState(() => {
+    if (typeof window === "undefined" || !enabled) return "";
+    const currentHash = window.location.hash.replace(/^#/, "");
+    return sectionIds.includes(currentHash) ? currentHash : "";
+  });
 
   useEffect(() => {
-    if (
-      !enabled ||
-      typeof IntersectionObserver === "undefined" ||
-      sectionIds.length === 0
-    ) {
+    if (!enabled || typeof window === "undefined" || sectionIds.length === 0) {
       setActiveId("");
       return undefined;
     }
 
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
+    let rafId = null;
 
-    if (elements.length === 0) return undefined;
+    const computeActiveSection = () => {
+      rafId = null;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visible[0]?.target?.id) {
-          setActiveId(visible[0].target.id);
+      if (window.scrollY < 160) {
+        const hashId = window.location.hash.replace(/^#/, "");
+        if (!hashId || window.scrollY < 60) {
+          setActiveId("");
+          return;
         }
-      },
-      {
-        rootMargin: "-22% 0px -58% 0px",
-        threshold: [0.1, 0.35, 0.6],
-      },
-    );
+      }
 
-    elements.forEach((el) => observer.observe(el));
+      // Línea de lectura a 34% de la altura de la ventana (debajo del navbar fijo de 56px)
+      const readingLine = Math.max(110, window.innerHeight * 0.34);
+      let currentCandidate = "";
 
-    const handleScrollTop = () => {
-      if (window.scrollY < 220) {
-        setActiveId("");
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+
+        // Si la sección atraviesa la línea de lectura, es la sección activa
+        if (rect.top <= readingLine && rect.bottom > readingLine) {
+          currentCandidate = id;
+          break;
+        }
+
+        // Respaldo: la última sección cuyo inicio ya pasó la línea de lectura
+        if (rect.top <= readingLine) {
+          currentCandidate = id;
+        }
+      }
+
+      setActiveId(currentCandidate);
+    };
+
+    const onScrollOrResize = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(computeActiveSection);
+    };
+
+    const onHashOrCustomNav = (e) => {
+      const explicitHash = e?.detail?.hash || window.location.hash || "";
+      const clean = String(explicitHash).replace(/^#/, "");
+      if (sectionIds.includes(clean)) {
+        setActiveId(clean);
+      } else {
+        onScrollOrResize();
       }
     };
-    window.addEventListener("scroll", handleScrollTop, { passive: true });
+
+    // Calcular al montar y tras un breve tick por si la vista lazy acaba de renderizar
+    computeActiveSection();
+    const initTimer = window.setTimeout(computeActiveSection, 150);
+
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
+    window.addEventListener("hashchange", onHashOrCustomNav);
+    window.addEventListener("tokyo:section-nav", onHashOrCustomNav);
 
     return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", handleScrollTop);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.clearTimeout(initTimer);
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
+      window.removeEventListener("hashchange", onHashOrCustomNav);
+      window.removeEventListener("tokyo:section-nav", onHashOrCustomNav);
     };
   }, [sectionIds, enabled]);
 

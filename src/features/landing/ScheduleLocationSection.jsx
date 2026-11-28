@@ -39,7 +39,7 @@ export function ScheduleLocationSection() {
     Array.isArray(event.venue.busLines) && event.venue.busLines.length > 0;
 
   return (
-    <ScrollPushSection id="ubicacion" accent="pink" className="py-16 sm:py-24">
+    <ScrollPushSection id="ubicacion" accent="pink" className="py-4 sm:py-8">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading

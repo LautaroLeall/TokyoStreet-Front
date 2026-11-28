@@ -61,7 +61,7 @@ export function GallerySection() {
     <ScrollPushSection
       ariaLabel={gallery.title}
       accent="cyan"
-      className="py-16 sm:py-24"
+      className="py-4 sm:py-8"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex items-end justify-between gap-4">

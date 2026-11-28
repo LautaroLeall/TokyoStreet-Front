@@ -3,6 +3,8 @@ import { AlertCircle, CheckCircle2 } from "lucide-react";
 
 /**
  * Campo de formulario interactivo con validación visual en tiempo real:
+ * - Soporta tanto render-prop (`children({ id, describedBy, invalid, inputClassName })`)
+ *   como props directas de `<input />` (`value`, `onChange`, `placeholder`, etc.)
  * - Ícono contextual izquierdo
  * - Indicador derecho en vivo (icono Check verde al ser válido, alerta roja si tiene error)
  * - Contador de caracteres opcional en 1 sola línea
@@ -15,13 +17,23 @@ export function ValidatedField({
   icon: Icon = null,
   error = "",
   isValid = false,
-  touched = false,
+  touched,
   hint = "",
   counter = "",
   rightSlot = null,
+  type = "text",
+  value,
+  onChange,
+  onBlur,
+  placeholder,
+  inputMode,
+  maxLength,
+  autoComplete,
+  disabled = false,
   children,
 }) {
-  const showError = touched && Boolean(error);
+  const isTouched = touched === undefined ? Boolean(error) : Boolean(touched);
+  const showError = isTouched && Boolean(error);
   const showSuccess = isValid && !error;
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = showError ? `${id}-error` : undefined;
@@ -34,6 +46,10 @@ export function ValidatedField({
   } else if (showSuccess) {
     borderClasses = "border-ok/65 bg-ok/[0.03] focus-within:border-ok";
   }
+
+  const inputClassName = `w-full min-h-[46px] bg-transparent px-3.5 py-2.5 text-base text-white placeholder:text-lilac-400/55 focus:outline-none ${
+    Icon ? "pl-2.5" : ""
+  } pr-9`;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -73,16 +89,32 @@ export function ValidatedField({
         ) : null}
 
         <div className="min-w-0 flex-1">
-          {typeof children === "function"
-            ? children({
-                id,
-                describedBy,
-                invalid: showError,
-                inputClassName: `w-full min-h-[46px] bg-transparent px-3.5 py-2.5 text-base text-white placeholder:text-lilac-400/55 focus:outline-none ${
-                  Icon ? "pl-2.5" : ""
-                } pr-9`,
-              })
-            : children}
+          {typeof children === "function" ? (
+            children({
+              id,
+              describedBy,
+              invalid: showError,
+              inputClassName,
+            })
+          ) : children ? (
+            children
+          ) : (
+            <input
+              id={id}
+              type={type}
+              value={value ?? ""}
+              onChange={onChange}
+              onBlur={onBlur}
+              placeholder={placeholder}
+              inputMode={inputMode}
+              maxLength={maxLength}
+              autoComplete={autoComplete}
+              disabled={disabled}
+              aria-invalid={showError}
+              aria-describedby={describedBy}
+              className={inputClassName}
+            />
+          )}
         </div>
 
         {/* Estado visual instantáneo */}

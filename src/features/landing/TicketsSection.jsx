@@ -23,7 +23,7 @@ export function TicketsSection() {
   const hasOnlineLink = Boolean(tickets.online.purchaseUrl);
 
   return (
-    <ScrollPushSection id="entradas" accent="pink" className="py-16 sm:py-24">
+    <ScrollPushSection id="entradas" accent="pink" className="py-4 sm:py-8">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
           index="02"
