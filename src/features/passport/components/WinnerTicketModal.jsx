@@ -6,13 +6,19 @@ import {
   Clock,
   MapPin,
   ShieldCheck,
-  Sparkles,
   Trophy,
 } from "lucide-react";
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { NeonButton } from "@/components/ui/NeonButton";
 
-export function WinnerTicketModal({ open, onClose, winner, participant }) {
+export function WinnerTicketModal({
+  open,
+  onClose,
+  winner,
+  participant,
+  capReached = false,
+  gameStatus = "open",
+}) {
   const [liveTime, setLiveTime] = useState(() =>
     new Date().toLocaleTimeString("es-AR", {
       hour: "2-digit",
@@ -38,9 +44,21 @@ export function WinnerTicketModal({ open, onClose, winner, participant }) {
   if (!winner) return null;
 
   const isDelivered = winner.status === "delivered";
+  const isCapClosedUnclaimed =
+    !isDelivered && (capReached || gameStatus === "closed");
   const ticketCode = winner.ticket_code || winner.code || "TS-PENDING";
   const issuedDate = winner.created_at
     ? new Date(winner.created_at).toLocaleString("es-AR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      })
+    : null;
+  const deliveredDate = winner.delivered_at
+    ? new Date(winner.delivered_at).toLocaleString("es-AR", {
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
@@ -54,13 +72,29 @@ export function WinnerTicketModal({ open, onClose, winner, participant }) {
     <BottomSheetModal
       open={open}
       onClose={onClose}
-      title="¡Ticket Ganador Oficial!"
-      subtitle="Presentá este ticket y tu DNI físico en el punto de entrega de premios (Stand 70)."
+      title={
+        isDelivered
+          ? "¡Ganador Oficial Validado!"
+          : isCapClosedUnclaimed
+            ? "Pasaporte Completo · Cupo Agotado"
+            : "¡Ticket de 15 Sellos · Ir a Organización!"
+      }
+      subtitle={
+        isDelivered
+          ? "Tu premio ya fue validado y entregado oficialmente en Mesa de Organización. ¡Gracias por participar en Tokyo Street!"
+          : isCapClosedUnclaimed
+            ? "Completaste los 15 sellos, pero todos los premios del cupo de esta edición ya fueron entregados en Mesa de Organización."
+            : "Acercate ahora a la Mesa de Organización con este código y tu DNI físico para validar tu ticket dentro del cupo de ganadores."
+      }
       maxWidthClass="max-w-lg"
     >
       <div className="py-2">
         {/* Ticket Box con estética festival ticket / cyber holograma */}
-        <div className="ticket-notches relative overflow-hidden rounded-xl border-2 border-ok/70 bg-gradient-to-b from-navy-950 via-navy-900 to-navy-950 p-6 shadow-glow-cyan-md">
+        <div
+          className={`ticket-notches relative overflow-hidden rounded-xl border-2 bg-gradient-to-b from-navy-950 via-navy-900 to-navy-950 p-6 shadow-glow-cyan-md ${
+            isCapClosedUnclaimed ? "border-warn/60" : "border-ok/70"
+          }`}
+        >
           {/* Header del Ticket */}
           <div className="flex items-start justify-between gap-4 border-b border-ok/30 pb-4">
             <div>
@@ -68,11 +102,7 @@ export function WinnerTicketModal({ open, onClose, winner, participant }) {
                 <Trophy className="h-3.5 w-3.5 text-warn" aria-hidden="true" />
                 <span>Tokyo Street — 3.ª Edición</span>
               </div>
-              <h2 className="mt-1 inline-flex items-center gap-1.5 font-display text-xl uppercase tracking-wide text-white sm:text-2xl">
-                <Sparkles
-                  className="h-4 w-4 shrink-0 text-warn"
-                  aria-hidden="true"
-                />
+              <h2 className="mt-1 inline-flex items-center gap-1.5 font-display text-lg uppercase tracking-wide text-white sm:text-xl">
                 <span>Ticket Ganador · 15 Sellos</span>
               </h2>
             </div>
@@ -99,7 +129,11 @@ export function WinnerTicketModal({ open, onClose, winner, participant }) {
                   level="H"
                 />
                 <span className="mt-1.5 font-mono text-[10px] font-extrabold tracking-wider text-navy-950">
-                  SCAN EN STAND 70
+                  {isDelivered
+                    ? "PREMIO ENTREGADO"
+                    : isCapClosedUnclaimed
+                      ? "CUPO COMPLETO"
+                      : "VALIDAR EN ORGANIZACIÓN"}
                 </span>
               </div>
             </div>
@@ -140,6 +174,11 @@ export function WinnerTicketModal({ open, onClose, winner, participant }) {
                         />
                         Entregado
                       </span>
+                    ) : isCapClosedUnclaimed ? (
+                      <span className="inline-flex items-center gap-1.5 text-warn">
+                        <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                        Cupo Agotado
+                      </span>
                     ) : (
                       <span className="inline-flex items-center gap-1.5 text-warn">
                         <Clock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -150,8 +189,8 @@ export function WinnerTicketModal({ open, onClose, winner, participant }) {
                 </div>
 
                 {/* Reloj anti-captura con segundos en tiempo real */}
-                <div className="rounded-lg border border-cyan-300/25 bg-navy-950/90 px-2.5 py-1 text-right">
-                  <span className="block font-mono text-[9px] uppercase tracking-wider text-lilac-400">
+                <div className="rounded-lg bg-navy-950/90 px-2.5 py-1 text-center">
+                  <span className="flex font-mono text-[9px] uppercase tracking-wider text-lilac-400">
                     Hora en vivo
                   </span>
                   <span className="font-mono text-xs font-bold tabular-nums text-cyan-300">
@@ -165,32 +204,67 @@ export function WinnerTicketModal({ open, onClose, winner, participant }) {
                   Emitido: {issuedDate}
                 </p>
               ) : null}
+              {isDelivered && deliveredDate ? (
+                <p className="font-mono text-[11px] text-ok">
+                  Entregado: {deliveredDate}
+                </p>
+              ) : null}
             </div>
           </div>
 
-          {/* Footer de Instrucciones */}
+          {/* Footer de Instrucciones en vivo según estado */}
           <div className="border-t border-cyan-300/20 pt-4 text-xs text-lilac-200">
-            <div className="flex items-start gap-2">
-              <MapPin
-                className="mt-0.5 h-4 w-4 shrink-0 text-pink-400"
-                aria-hidden="true"
-              />
-              <p>
-                <strong>Dónde retirar:</strong> Stand 70 (Punto de Entrega de
-                Premios &amp; Asistencia), Club Sportivo Floresta.
-              </p>
-            </div>
-            <div className="mt-2 flex items-start gap-2">
-              <ShieldCheck
-                className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300"
-                aria-hidden="true"
-              />
-              <p>
-                <strong>Requisito obligatorio:</strong> Presentar DNI físico o
-                en app Mi Argentina. La asignación depende del cupo y de las
-                reglas de la organización.
-              </p>
-            </div>
+            {isDelivered ? (
+              <div className="flex items-start gap-2 text-ok">
+                <CheckCircle2
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <p>
+                  <strong>Premio validado y entregado en mano.</strong> Este
+                  ticket quedó confirmado oficialmente en Mesa de Organización.
+                </p>
+              </div>
+            ) : isCapClosedUnclaimed ? (
+              <div className="flex items-start gap-2 text-warn">
+                <ShieldCheck
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <p>
+                  El cupo máximo de premios de esta edición ya fue validado en
+                  Mesa de Organización. Conservá este comprobante como recuerdo
+                  de haber completado los 15 sellos.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-start gap-2">
+                  <MapPin
+                    className="mt-0.5 h-4 w-4 shrink-0 text-pink-400"
+                    aria-hidden="true"
+                  />
+                  <p>
+                    <strong>Paso obligatorio para ser ganador:</strong> Acercate
+                    de inmediato a la{" "}
+                    <strong className="text-white">Mesa de Organización</strong>{" "}
+                    para que carguen tu código{" "}
+                    <strong className="text-cyan-300">{ticketCode}</strong>.
+                  </p>
+                </div>
+                <div className="mt-2 flex items-start gap-2">
+                  <ShieldCheck
+                    className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300"
+                    aria-hidden="true"
+                  />
+                  <p>
+                    <strong>Importante:</strong> Cuentan como ganadores
+                    oficiales quienes validan su ticket con DNI físico en mano
+                    dentro del cupo establecido por la organización.
+                  </p>
+                </div>
+              </>
+            )}
           </div>
         </div>
 

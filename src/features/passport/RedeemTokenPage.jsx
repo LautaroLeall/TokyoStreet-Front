@@ -43,8 +43,12 @@ const ERROR_MESSAGES_MAP = {
   game_paused:
     "El Pasaporte está pausado por ahora. Reintentá en unos minutos.",
   game_closed: "El circuito del Pasaporte Tokyo Street ha finalizado.",
+  prize_cap_reached:
+    "El cupo de ganadores de esta edición ya se completó y el juego finalizó. ¡Gracias por participar en Tokyo Street!",
   cap_reached:
     "¡Completaste tu recorrido! El cupo de premios de esta edición ya fue alcanzado.",
+  passport_already_complete:
+    "¡Ya completaste todos tus sellos! No necesitás sumar más sellos. Revisá tu Ticket Ganador en Mi Pasaporte.",
 };
 
 export default function RedeemTokenPage() {
@@ -74,10 +78,25 @@ export default function RedeemTokenPage() {
 
     async function processRedemption() {
       try {
-        // 1. Verificar si el usuario ya está registrado
+        // 1. Verificar si el usuario ya está registrado y si el circuito sigue vigente
         const passport = await getMyPassport();
 
         if (!passport?.ok || !passport?.participant) {
+          if (passport?.cap_reached || passport?.game_status === "closed") {
+            const code = passport?.cap_reached
+              ? "prize_cap_reached"
+              : "game_closed";
+            setErrorCode(code);
+            setErrorMessage(ERROR_MESSAGES_MAP[code]);
+            setStatus("error");
+            return;
+          }
+          if (passport?.game_status === "paused") {
+            setErrorCode("game_not_open");
+            setErrorMessage(ERROR_MESSAGES_MAP.game_not_open);
+            setStatus("error");
+            return;
+          }
           sessionStorage.setItem("ts_pending_token", token);
           setStatus("need_registration");
           return;
@@ -227,8 +246,8 @@ export default function RedeemTokenPage() {
                   <span>¡COMPLETASTE TU PASAPORTE!</span>
                 </div>
                 <p className="mt-1 text-xs text-lilac-200">
-                  ¡Tu Ticket Ganador ya fue emitido! Presentalo con tu DNI en el
-                  punto de entrega de premios (Mesa #70).
+                  ¡Tu Ticket Ganador ya fue emitido! Presentalo con tu DNI en la
+                  Mesa de Organización para validar y retirar tu premio.
                 </p>
               </div>
             ) : isExhausted ? (
@@ -254,9 +273,7 @@ export default function RedeemTokenPage() {
               fullWidth
             >
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>
-                {isWinner ? "Ver mi Ticket Ganador" : "Ver mi Pasaporte"}
-              </span>
+              <span>{isWinner ? "Ticket Ganador" : "Mi Pasaporte"}</span>
             </NeonButton>
             <NeonButton as={Link} to="/" variant="ghost" size="md" fullWidth>
               <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -268,17 +285,30 @@ export default function RedeemTokenPage() {
     );
   }
 
-  // Error (incluyendo aviso amable si ya tenía ese sello)
+  // Error (incluyendo aviso amable si ya completó el pasaporte o ya tenía ese sello)
   const isDuplicateStamp = errorCode === "already_stamped";
+  const isAlreadyComplete = errorCode === "passport_already_complete";
+  const isCapFinished =
+    errorCode === "prize_cap_reached" || errorCode === "game_closed";
 
   return (
     <PortalStatusCard
-      tone={isDuplicateStamp ? "warn" : "danger"}
-      icon={AlertCircle}
+      tone={
+        isAlreadyComplete
+          ? "ok"
+          : isDuplicateStamp || isCapFinished
+            ? "warn"
+            : "danger"
+      }
+      icon={isAlreadyComplete ? Trophy : isCapFinished ? Trophy : AlertCircle}
       title={
-        isDuplicateStamp
-          ? "Ya tenés el sello de este stand"
-          : "No pudimos validar este código"
+        isAlreadyComplete
+          ? "¡Ya completaste tu Pasaporte!"
+          : isCapFinished
+            ? "Circuito Finalizado · Cupo Completo"
+            : isDuplicateStamp
+              ? "Ya tenés el sello de este stand"
+              : "No pudimos validar este código"
       }
       description={errorMessage}
       extraContent={

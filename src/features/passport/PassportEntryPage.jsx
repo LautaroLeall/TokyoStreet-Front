@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
@@ -7,9 +7,11 @@ import {
   CheckCircle2,
   ExternalLink,
   QrCode,
+  RotateCcw,
   ScrollText,
   Shield,
   ShieldCheck,
+  Trophy,
   UserCheck,
 } from "lucide-react";
 import { EVENT_CONFIG } from "@/content/event.config";
@@ -23,6 +25,7 @@ import { formatCountdownUnits } from "@/lib/time";
 import {
   detectInAppBrowser,
   getMyPassport,
+  getPublicStatus,
   redeemQrToken,
 } from "@/services/passportService";
 import { NumericCodeModal } from "./components/NumericCodeModal";
@@ -47,6 +50,19 @@ export default function PassportEntryPage() {
   const [codeModalOpen, setCodeModalOpen] = useState(false);
   const [winnerModalOpen, setWinnerModalOpen] = useState(false);
   const [actionNotice, setActionNotice] = useState(null);
+  const [eventState, setEventState] = useState({
+    game_status: "open",
+    prize_cap: 50,
+    winners_confirmed: 0,
+    remaining_prizes: 50,
+    cap_reached: false,
+  });
+  const prevPassportRef = useRef({
+    initialized: false,
+    count: 0,
+    winnerCode: null,
+    winnerStatus: null,
+  });
 
   const isRegistered = Boolean(passportData?.ok && passportData?.participant);
   const [activeTab, setActiveTab] = useState(
@@ -60,33 +76,179 @@ export default function PassportEntryPage() {
     path: "/pasaporte",
   });
 
-  const refreshPassport = useCallback(async () => {
-    setLoadingPassport(true);
+  const refreshPassport = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoadingPassport(true);
     try {
       const data = await getMyPassport();
+
+      // Sincronizar estado global del juego y cupo en vivo (venga de get_my_passport o get_public_status)
+      if (data?.game_status != null || data?.prize_cap != null) {
+        const nextCapReached = Boolean(
+          data.cap_reached ||
+          (data.prize_cap != null &&
+            (data.winners_confirmed ?? 0) >= data.prize_cap),
+        );
+        setEventState((prev) => ({
+          game_status: data.game_status ?? prev.game_status,
+          prize_cap: data.prize_cap ?? prev.prize_cap,
+          winners_confirmed: data.winners_confirmed ?? prev.winners_confirmed,
+          remaining_prizes: data.remaining_prizes ?? prev.remaining_prizes,
+          cap_reached: nextCapReached,
+        }));
+        if (nextCapReached || data.game_status !== "open") {
+          setCodeModalOpen((wasOpen) => {
+            if (wasOpen) {
+              setActionNotice({
+                type: "warn",
+                text: nextCapReached
+                  ? "El cupo de ganadores de esta edición se completó y el juego finalizó."
+                  : "El circuito fue pausado o cerrado por la Organización.",
+              });
+            }
+            return false;
+          });
+        }
+      } else if (!silent) {
+        const pub = await getPublicStatus();
+        if (pub?.ok) {
+          setEventState({
+            game_status: pub.game_status || "open",
+            prize_cap: pub.prize_cap ?? 50,
+            winners_confirmed: pub.winners_confirmed ?? 0,
+            remaining_prizes: pub.remaining_prizes ?? 50,
+            cap_reached: Boolean(pub.cap_reached),
+          });
+        }
+      }
+
       if (data?.ok && data?.participant) {
+        const newCount = data?.progress?.count ?? 0;
+        const target = data?.progress?.target ?? 15;
+        const newWinnerCode = data?.winner?.ticket_code || null;
+        const newWinnerStatus = data?.winner?.status || null;
+        const prev = prevPassportRef.current;
+
         setPassportData(data);
-        setActiveTab("real");
-        if (data?.progress?.is_winner && data?.winner) {
+        if (!silent) setActiveTab("real");
+        if (newCount >= target) {
+          setCodeModalOpen(false);
+        }
+
+        // Detección instantánea en tiempo real de nuevo sello acreditado (por PIN o QR)
+        if (prev.initialized && newCount > prev.count) {
+          setCodeModalOpen(false);
+          confettiBurst();
+          const lastStamp = data?.stamps?.[data.stamps.length - 1];
+          if (data?.progress?.is_winner && newWinnerCode) {
+            setWinnerModalOpen(true);
+            sessionStorage.setItem("ts_winner_celebrated", "true");
+            setActionNotice({
+              type: "ok",
+              text: `¡COMPLETASTE LOS ${target} SELLOS! Tu Ticket (${newWinnerCode}) ya está emitido. Acercate AHORA a Mesa de Organización con tu DNI físico para validar tu premio.`,
+            });
+          } else if (data?.progress?.is_complete) {
+            setActionNotice({
+              type: "warn",
+              text: `¡Completaste los ${target} sellos! El cupo máximo de premios de esta edición ya fue alcanzado.`,
+            });
+          } else {
+            const standLabel = lastStamp?.stand_name
+              ? `en #${lastStamp.stand_number} (${lastStamp.stand_name})`
+              : "en el stand";
+            setActionNotice({
+              type: "ok",
+              text: `¡Sello ${newCount} de ${target} acreditado ${standLabel}!`,
+            });
+          }
+        } else if (
+          prev.initialized &&
+          prev.winnerStatus !== "delivered" &&
+          newWinnerStatus === "delivered"
+        ) {
+          confettiBurst();
+          setActionNotice({
+            type: "ok",
+            text: "¡Premio validado y entregado oficialmente en Mesa de Organización!",
+          });
+        } else if (
+          !prev.initialized &&
+          data?.progress?.is_winner &&
+          data?.winner
+        ) {
           const alreadySeen = sessionStorage.getItem("ts_winner_celebrated");
           if (!alreadySeen) {
             confettiBurst();
+            setWinnerModalOpen(true);
             sessionStorage.setItem("ts_winner_celebrated", "true");
           }
         }
-      } else {
+
+        prevPassportRef.current = {
+          initialized: true,
+          count: newCount,
+          winnerCode: newWinnerCode,
+          winnerStatus: newWinnerStatus,
+        };
+      } else if (!silent) {
         setPassportData(null);
       }
     } catch {
-      setPassportData(null);
+      if (!silent) setPassportData(null);
     } finally {
-      setLoadingPassport(false);
+      if (!silent) setLoadingPassport(false);
     }
   }, []);
 
   useEffect(() => {
     refreshPassport();
   }, [refreshPassport]);
+
+  // Actualización instantánea al volver a la pestaña/ventana (ej. luego de escanear QR con cámara)
+  useEffect(() => {
+    if (typeof document === "undefined" || typeof window === "undefined") {
+      return undefined;
+    }
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        refreshPassport({ silent: true });
+      }
+    };
+    const onFocus = () => {
+      refreshPassport({ silent: true });
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("focus", onFocus);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [refreshPassport]);
+
+  const isWinnerDelivered = passportData?.winner?.status === "delivered";
+
+  // Sondeo silencioso en tiempo real (1.5 s con PIN abierto, 2 s con ticket pendiente, 2.5 s en libreta, 4 s sin registrar)
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const intervalMs = codeModalOpen
+      ? 1500
+      : winnerModalOpen && !isWinnerDelivered
+        ? 2000
+        : isRegistered
+          ? 2500
+          : 4000;
+    const pollId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        refreshPassport({ silent: true });
+      }
+    }, intervalMs);
+    return () => clearInterval(pollId);
+  }, [
+    isRegistered,
+    codeModalOpen,
+    winnerModalOpen,
+    isWinnerDelivered,
+    refreshPassport,
+  ]);
 
   useEffect(() => {
     if (
@@ -101,6 +263,12 @@ export default function PassportEntryPage() {
   const handleRegistrationSuccess = async (data) => {
     setPassportData(data);
     setActiveTab("real");
+    prevPassportRef.current = {
+      initialized: true,
+      count: data?.progress?.count ?? 0,
+      winnerCode: data?.winner?.ticket_code || null,
+      winnerStatus: data?.winner?.status || null,
+    };
 
     const pendingToken = sessionStorage.getItem("ts_pending_token");
     if (pendingToken) {
@@ -153,24 +321,35 @@ export default function PassportEntryPage() {
 
   const countdownUnits = formatCountdownUnits(timing);
 
-  const viewTabs = isRegistered
-    ? [
-        { id: "real", label: "01 · Mi Libreta Oficial (En Vivo)" },
-        { id: "simulador", label: "02 · Simulador de Prueba" },
-        { id: "guia", label: "03 · Cómo se juega" },
-      ]
-    : [
-        { id: "simulador", label: "01 · Probar Simulador 3D" },
-        { id: "guia", label: "02 · Cómo se juega el 13/12" },
-      ];
-
   const stampsTarget = passportData?.progress?.target || 15;
   const stampsCount = passportData?.progress?.count || 0;
   const isRealWinner = Boolean(passportData?.progress?.is_winner);
+  const isPassportComplete = Boolean(
+    passportData?.progress?.is_complete || stampsCount >= stampsTarget,
+  );
+  const isGameEnded = Boolean(
+    eventState.cap_reached || eventState.game_status === "closed",
+  );
   const realPercent = Math.min(
     100,
     Math.round((stampsCount / stampsTarget) * 100),
   );
+
+  const viewTabs = isRegistered
+    ? isPassportComplete
+      ? [
+          { id: "real", label: "01 · Mi Libreta Oficial" },
+          { id: "guia", label: "02 · Cómo se juega" },
+        ]
+      : [
+          { id: "real", label: "01 · Mi Libreta Oficial (En Vivo)" },
+          { id: "simulador", label: "02 · Simulador de Prueba" },
+          { id: "guia", label: "03 · Cómo se juega" },
+        ]
+    : [
+        { id: "simulador", label: "01 · Probar Simulador 3D" },
+        { id: "guia", label: "02 · Cómo se juega el 13/12" },
+      ];
 
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-9 sm:px-6 sm:py-13">
@@ -326,35 +505,71 @@ export default function PassportEntryPage() {
 
       {!isRegistered && !loadingPassport ? (
         <RevealBlock delay={0.06} className="mt-6">
-          <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-cyan-300/30 bg-navy-950/80 p-5 backdrop-blur-sm sm:flex-row sm:items-center sm:p-6">
-            <div className="flex items-start gap-3.5">
-              <UserCheck
-                className="mt-1 h-5 w-5 shrink-0 text-cyan-300"
-                aria-hidden="true"
-              />
-              <div>
-                <h3 className="font-display text-base uppercase tracking-wide text-white sm:text-lg">
-                  ¿Participás en Tokyo Street? Activá tu Pasaporte Oficial
-                </h3>
-                <p className="mt-1 max-w-xl text-xs leading-relaxed text-lilac-200 sm:text-sm">
-                  Vinculá tu DNI en 15 segundos sin contraseña para que cada
-                  sello escaneado quede guardado a tu nombre.
-                </p>
+          {isGameEnded ? (
+            <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-warn/45 bg-navy-950/90 p-5 backdrop-blur-sm sm:flex-row sm:items-center sm:p-6">
+              <div className="flex items-start gap-3.5">
+                <Trophy
+                  className="mt-1 h-5 w-5 shrink-0 text-warn"
+                  aria-hidden="true"
+                />
+                <div>
+                  <h3 className="font-display text-base uppercase tracking-wide text-white sm:text-lg">
+                    {eventState.cap_reached
+                      ? `Circuito Finalizado · Cupo Completo (${eventState.winners_confirmed}/${eventState.prize_cap})`
+                      : "Circuito de Pasaporte Finalizado"}
+                  </h3>
+                  <p className="mt-1 max-w-xl text-xs leading-relaxed text-lilac-200 sm:text-sm">
+                    Ya se completaron todos los ganadores de esta edición. Si ya
+                    habías activado tu pasaporte antes, podés recuperar tu
+                    libreta para consultar tu ticket.
+                  </p>
+                </div>
+              </div>
+
+              <div className="w-full shrink-0 sm:w-auto">
+                <NeonButton
+                  type="button"
+                  variant="secondary"
+                  size="md"
+                  fullWidth
+                  onClick={() => setRegisterModalOpen(true)}
+                >
+                  <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Recuperar mi Pasaporte</span>
+                </NeonButton>
               </div>
             </div>
+          ) : (
+            <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-cyan-300/30 bg-navy-950/80 p-5 backdrop-blur-sm sm:flex-row sm:items-center sm:p-6">
+              <div className="flex items-start gap-3.5">
+                <UserCheck
+                  className="mt-1 h-5 w-5 shrink-0 text-cyan-300"
+                  aria-hidden="true"
+                />
+                <div>
+                  <h3 className="font-display text-base uppercase tracking-wide text-white sm:text-lg">
+                    ¿Participás en Tokyo Street? Activá tu Pasaporte Oficial
+                  </h3>
+                  <p className="mt-1 max-w-xl text-xs leading-relaxed text-lilac-200 sm:text-sm">
+                    Vinculá tu DNI para que cada sello escaneado quede guardado
+                    a tu nombre.
+                  </p>
+                </div>
+              </div>
 
-            <div className="w-full shrink-0 sm:w-auto">
-              <NeonButton
-                type="button"
-                variant="primary"
-                size="md"
-                fullWidth
-                onClick={() => setRegisterModalOpen(true)}
-              >
-                <span>Activar con DNI</span>
-              </NeonButton>
+              <div className="w-full shrink-0 sm:w-auto">
+                <NeonButton
+                  type="button"
+                  variant="primary"
+                  size="md"
+                  fullWidth
+                  onClick={() => setRegisterModalOpen(true)}
+                >
+                  <span>Activar con DNI</span>
+                </NeonButton>
+              </div>
             </div>
-          </div>
+          )}
         </RevealBlock>
       ) : null}
 
@@ -408,9 +623,12 @@ export default function PassportEntryPage() {
                 stampsTarget={stampsTarget}
                 realPercent={realPercent}
                 isRealWinner={isRealWinner}
+                gameStatus={eventState.game_status}
+                capReached={eventState.cap_reached}
+                winnersConfirmed={eventState.winners_confirmed}
+                prizeCap={eventState.prize_cap}
                 onOpenCodeModal={() => setCodeModalOpen(true)}
                 onOpenWinnerModal={() => setWinnerModalOpen(true)}
-                onRefreshPassport={refreshPassport}
               />
             </motion.div>
           ) : activeTab === "simulador" ? (
@@ -423,7 +641,7 @@ export default function PassportEntryPage() {
             >
               <PassportSimulatorTab
                 simulator={simulator}
-                isRegistered={isRegistered}
+                isRegistered={isRegistered || isGameEnded}
                 onOpenRegisterModal={() => setRegisterModalOpen(true)}
               />
             </motion.div>
@@ -466,11 +684,15 @@ export default function PassportEntryPage() {
         open={registerModalOpen}
         onClose={() => setRegisterModalOpen(false)}
         onSuccess={handleRegistrationSuccess}
+        recoverOnly={isGameEnded}
       />
 
       <NumericCodeModal
         open={codeModalOpen}
-        onClose={() => setCodeModalOpen(false)}
+        onClose={() => {
+          setCodeModalOpen(false);
+          refreshPassport({ silent: true });
+        }}
       />
 
       <WinnerTicketModal
@@ -478,6 +700,8 @@ export default function PassportEntryPage() {
         onClose={() => setWinnerModalOpen(false)}
         winner={passportData?.winner}
         participant={passportData?.participant}
+        capReached={eventState.cap_reached}
+        gameStatus={eventState.game_status}
       />
     </main>
   );
