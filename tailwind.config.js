@@ -29,6 +29,12 @@ export default {
         ok: "#3DDC97",
         warn: "#FFC857",
         bad: "#FF5A6E",
+        danger: "#FF5A6E",
+      },
+      spacing: {
+        13: "3.25rem",
+        18: "4.5rem",
+        22: "5.5rem",
       },
       fontFamily: {
         display: ['"Russo One"', "system-ui", "sans-serif"],

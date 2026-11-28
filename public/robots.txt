@@ -1,7 +1,19 @@
+# Tokyo Street — 3.ª Edición · Robots Policy (Autogenerado en build)
 User-agent: *
+Allow: /
+Disallow: /stand
+Disallow: /stand/
+Disallow: /org
+Disallow: /org/
+Disallow: /s/
+
+User-agent: Googlebot
 Allow: /
 Disallow: /stand
 Disallow: /org
 Disallow: /s/
 
-Sitemap: https://tokyostreet.com.ar/sitemap.xml
+User-agent: Googlebot-Image
+Allow: /
+
+Sitemap: https://tokyo-street-3va.vercel.app/sitemap.xml
