@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { confettiBurst } from "@/lib/confettiBurst";
-import { normalizeDigits } from "@/lib/validators";
+import { normalizeDigits, validateStandPin } from "@/lib/validators";
 import {
   getStaffSession,
   loginStaff,
@@ -34,20 +34,46 @@ export function useStandCounter() {
   const [creditingCode, setCreditingCode] = useState(false);
   const [manualNotice, setManualNotice] = useState(null);
 
+  const refreshStandSummary = useCallback(async () => {
+    const summary = await standGetSummary();
+    if (summary?.ok) {
+      setStandData(summary);
+      if (
+        summary.cap_reached ||
+        summary.game_status !== "open" ||
+        summary.stand?.status === "disabled"
+      ) {
+        setQrToken("");
+      }
+    } else if (
+      summary &&
+      (summary.error === "42501" ||
+        /forbidden|unauthorized|jwt|invalid/i.test(summary.message || ""))
+    ) {
+      await logoutStaff();
+      setSession(null);
+      setStandData(null);
+      setQrToken("");
+      setLoginError(
+        "El acceso de este stand fue revocado o expiró. Consultá con Organización.",
+      );
+    }
+    return summary;
+  }, []);
+
   useEffect(() => {
     async function checkAuth() {
       const sess = await getStaffSession();
       if (sess?.user) {
-        setSession(sess);
-        const summary = await standGetSummary();
+        const summary = await refreshStandSummary();
         if (summary?.ok) {
-          setStandData(summary);
+          setSession(sess);
         }
       }
       setLoadingInitial(false);
     }
     checkAuth();
-  }, []);
+  }, [refreshStandSummary]);
 
   const handleGenerateQr = useCallback(async () => {
     setGeneratingQr(true);
@@ -59,10 +85,15 @@ export function useStandCounter() {
         setQrToken(res.token);
         setSecondsLeft(75);
       } else {
+        setQrToken("");
+        await refreshStandSummary();
         let msg = res.message || "Error al generar código QR.";
-        if (res.error === "stand_disabled") {
+        if (res.error === "prize_cap_reached") {
           msg =
-            "Tu stand se encuentra temporalmente pausado por la organización.";
+            "Ya se completó el límite de ganadores confirmados. No es necesario emitir más sellos.";
+        } else if (res.error === "stand_disabled") {
+          msg =
+            "Tu stand figura como pausado o no adherido al juego por la organización.";
         } else if (res.error === "game_not_open") {
           msg = "El juego de pasaporte está en pausa o cerrado.";
         } else if (res.error === "too_fast") {
@@ -75,13 +106,65 @@ export function useStandCounter() {
     } finally {
       setGeneratingQr(false);
     }
-  }, []);
+  }, [refreshStandSummary]);
+
+  const isGameBlocked = Boolean(
+    standData &&
+    (standData.cap_reached ||
+      standData.game_status !== "open" ||
+      standData.stand?.status === "disabled"),
+  );
+
+  // Si se completó el cupo o se cerró/desactivó el stand mientras estaba en kiosco/PIN, limpiar al instante
+  useEffect(() => {
+    if (!isGameBlocked) {
+      setQrError("");
+      return;
+    }
+    setQrToken("");
+    setManualCode("");
+    setQrError("");
+    setManualNotice(null);
+    if (kioskMode) {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      setKioskMode(false);
+    }
+  }, [isGameBlocked, kioskMode]);
 
   useEffect(() => {
-    if (session && standData?.ok && !qrToken) {
+    if (
+      session &&
+      standData?.ok &&
+      !qrToken &&
+      !isGameBlocked &&
+      !generatingQr
+    ) {
       handleGenerateQr();
     }
-  }, [session, standData, qrToken, handleGenerateQr]);
+  }, [
+    session,
+    standData,
+    qrToken,
+    isGameBlocked,
+    generatingQr,
+    handleGenerateQr,
+  ]);
+
+  // Actualiza el estado inmediatamente al volver a la pestaña (sincronía en tiempo real con /org)
+  useEffect(() => {
+    if (!session || !standData?.ok || typeof document === "undefined") {
+      return undefined;
+    }
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        refreshStandSummary();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [session, standData?.ok, refreshStandSummary]);
 
   useEffect(() => {
     if (!session || !qrToken || typeof navigator === "undefined")
@@ -102,40 +185,102 @@ export function useStandCounter() {
     };
   }, [session, qrToken]);
 
+  // Sondeo continuo en tiempo real (cada 2 s: detecta escaneo, revocación de QR, baja de stand, pausa o cierre por cupo)
   useEffect(() => {
-    if (!session || !qrToken || qrUsedFlash) return undefined;
+    if (!session || !standData?.ok) return undefined;
 
     const pollId = window.setInterval(async () => {
-      const res = await standCheckToken(qrToken);
-      if (res?.ok && res.status === "used") {
-        setQrUsedFlash(true);
-        confettiBurst();
-        const summary = await standGetSummary();
-        if (summary?.ok) setStandData(summary);
-        window.setTimeout(() => {
-          handleGenerateQr();
-        }, 2000);
+      if (qrToken && !qrUsedFlash) {
+        const res = await standCheckToken(qrToken);
+        if (res) {
+          setStandData((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  stand: prev.stand
+                    ? {
+                        ...prev.stand,
+                        status: res.stand_status ?? prev.stand.status,
+                      }
+                    : prev.stand,
+                  game_status: res.game_status ?? prev.game_status,
+                  prize_cap: res.prize_cap ?? prev.prize_cap,
+                  winners_confirmed:
+                    res.winners_confirmed ?? prev.winners_confirmed,
+                  remaining_prizes:
+                    res.remaining_prizes ?? prev.remaining_prizes,
+                  cap_reached: res.cap_reached ?? prev.cap_reached,
+                }
+              : prev,
+          );
+          if (
+            res.cap_reached ||
+            res.game_status !== "open" ||
+            res.stand_status === "disabled"
+          ) {
+            setQrToken("");
+            await refreshStandSummary();
+            return;
+          }
+          if (res.ok && res.status === "used") {
+            setQrUsedFlash(true);
+            confettiBurst();
+            await refreshStandSummary();
+            window.setTimeout(() => {
+              handleGenerateQr();
+            }, 2000);
+          } else if (
+            res.ok &&
+            (res.status === "revoked" || res.status === "expired")
+          ) {
+            await handleGenerateQr();
+          }
+        }
+      } else {
+        await refreshStandSummary();
       }
-    }, 3500);
+    }, 2000);
 
     return () => clearInterval(pollId);
-  }, [session, qrToken, qrUsedFlash, handleGenerateQr]);
+  }, [
+    session,
+    standData?.ok,
+    qrToken,
+    qrUsedFlash,
+    handleGenerateQr,
+    refreshStandSummary,
+  ]);
 
   useEffect(() => {
-    if (!session || !qrToken || qrUsedFlash) return undefined;
+    if (!session || !qrToken || qrUsedFlash || isGameBlocked) return undefined;
 
     const timer = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          handleGenerateQr();
-          return 75;
-        }
-        return prev - 1;
-      });
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [session, qrToken, qrUsedFlash, handleGenerateQr]);
+  }, [session, qrToken, qrUsedFlash, isGameBlocked]);
+
+  useEffect(() => {
+    if (
+      session &&
+      qrToken &&
+      !qrUsedFlash &&
+      !isGameBlocked &&
+      !generatingQr &&
+      secondsLeft === 0
+    ) {
+      handleGenerateQr();
+    }
+  }, [
+    session,
+    qrToken,
+    qrUsedFlash,
+    isGameBlocked,
+    generatingQr,
+    secondsLeft,
+    handleGenerateQr,
+  ]);
 
   const toggleKiosk = () => {
     if (!kioskMode) {
@@ -166,37 +311,28 @@ export function useStandCounter() {
         return;
       }
 
-      setSession(res.session);
-      const summary = await standGetSummary();
+      const summary = await refreshStandSummary();
       if (summary?.ok) {
-        setStandData(summary);
-        await handleGenerateQr();
+        setSession(res.session);
+        if (
+          !summary.cap_reached &&
+          summary.game_status === "open" &&
+          summary.stand?.status !== "disabled"
+        ) {
+          await handleGenerateQr();
+        }
       } else {
         setLoginError(
           "Tu cuenta no tiene un puesto de feriante asignado en el sistema.",
         );
+        await logoutStaff();
+        setSession(null);
       }
     } catch (err) {
       setLoginError(err.message || "Error al iniciar sesión.");
     } finally {
       setLoggingIn(false);
     }
-  };
-
-  const quickDemoLogin = (standEmail) => {
-    setEmail(standEmail);
-    setPassword("demo123456");
-    loginStaff(standEmail, "demo123456").then((res) => {
-      if (res.ok) {
-        setSession(res.session);
-        standGetSummary().then((s) => {
-          if (s?.ok) {
-            setStandData(s);
-            handleGenerateQr();
-          }
-        });
-      }
-    });
   };
 
   const handleLogout = async () => {
@@ -208,36 +344,24 @@ export function useStandCounter() {
     setPassword("");
   };
 
-  const simulateClientScan = () => {
-    if (!qrToken) return;
-    try {
-      localStorage.setItem(
-        "ts_mock_last_used_token",
-        JSON.stringify({
-          token: qrToken,
-          used_at: new Date().toISOString(),
-        }),
-      );
-    } catch {
-      // Ignorar
-    }
-    setQrUsedFlash(true);
-    confettiBurst();
-    window.setTimeout(() => {
-      handleGenerateQr();
-    }, 1800);
-  };
-
   const handleCreditManualCode = async (e) => {
     e.preventDefault();
     setManualNotice(null);
-    const clean = normalizeDigits(manualCode);
-
-    if (clean.length !== 6) {
+    if (isGameBlocked) {
       setManualNotice({
         type: "warn",
-        text: "El PIN debe tener exactamente 6 números.",
+        text: standData?.cap_reached
+          ? "El límite de ganadores ya se completó. Ya no es necesario emitir más sellos."
+          : "El juego se encuentra en pausa o cerrado por la organización.",
       });
+      return;
+    }
+
+    const clean = normalizeDigits(manualCode);
+    const pinError = validateStandPin(clean);
+
+    if (pinError) {
+      setManualNotice({ type: "warn", text: pinError });
       return;
     }
 
@@ -246,22 +370,57 @@ export function useStandCounter() {
       const res = await standCreditByCode(clean);
       if (res.ok) {
         confettiBurst();
-        setManualNotice({
-          type: "ok",
-          text: `¡Sello #${res.progress?.count || 1} acreditado con éxito!`,
-        });
+        const count = res.progress?.count || res.stamp_count || 1;
+        const target = res.progress?.target || res.target || 15;
+        const isWinner =
+          res.prize_status === "won" ||
+          Boolean(res.ticket?.code && count >= target);
+        const isExhausted = res.prize_status === "exhausted";
+
+        if (isWinner) {
+          setManualNotice({
+            type: "winner",
+            text: `¡COMPLETÓ ${count}/${target} SELLOS! Es posible ganador (${res.ticket?.code || "Ticket emitido"}). Avisale que pase AHORA por Mesa de Organización con su DNI físico.`,
+          });
+        } else if (isExhausted) {
+          setManualNotice({
+            type: "ok",
+            text: `¡Sello ${count}/${target} acreditado! Completó el recorrido (cupo de premios ya cubierto).`,
+          });
+        } else {
+          setManualNotice({
+            type: "ok",
+            text: `¡Sello ${count}/${target} acreditado con éxito!`,
+          });
+        }
         setManualCode("");
-        const summary = await standGetSummary();
-        if (summary?.ok) setStandData(summary);
+        await refreshStandSummary();
       } else {
         let msg = res.message || "No se pudo acreditar el código.";
-        if (res.error === "invalid_code") {
+        if (res.error === "invalid_code" && !res.message) {
           msg =
-            "Código incorrecto o vencido. Pedile al comprador que genere uno nuevo en su pantalla.";
+            "Código incorrecto o inexistente. Pedile al comprador que verifique los 6 números en su pantalla.";
+        } else if (res.error === "code_expired") {
+          msg =
+            "El PIN ya venció (dura 60 segundos). Pedile al comprador que genere uno nuevo.";
+        } else if (res.error === "code_already_used") {
+          msg =
+            "Este PIN ya fue utilizado. Cada código sirve para una única compra.";
+        } else if (res.error === "passport_already_complete") {
+          msg =
+            "Este comprador ya completó todos sus sellos. Pedile que abra su Ticket Ganador en /pasaporte y pase por Mesa de Organización.";
+        } else if (res.error === "prize_cap_reached") {
+          msg =
+            "Ya se completó el cupo de ganadores de esta edición. El juego ha finalizado.";
+        } else if (res.error === "game_not_open") {
+          msg = "El juego fue pausado o cerrado por la Organización.";
         } else if (res.error === "already_stamped") {
-          msg = "Este participante ya tenía el sello acreditado en tu puesto.";
+          msg =
+            res.message ||
+            "Este participante ya tenía el sello acreditado en tu puesto.";
         }
         setManualNotice({ type: "warn", text: msg });
+        await refreshStandSummary();
       }
     } catch (err) {
       setManualNotice({
@@ -287,6 +446,7 @@ export function useStandCounter() {
     loginError,
     loggingIn,
     standData,
+    isGameBlocked,
     qrToken,
     secondsLeft,
     generatingQr,
@@ -299,9 +459,7 @@ export function useStandCounter() {
     handleGenerateQr,
     toggleKiosk,
     handleLogin,
-    quickDemoLogin,
     handleLogout,
-    simulateClientScan,
     handleCreditManualCode,
   };
 }
