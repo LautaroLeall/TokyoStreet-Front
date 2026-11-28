@@ -37,7 +37,7 @@ export function ContestsSection() {
   const [selectedContest, setSelectedContest] = useState(null);
 
   return (
-    <ScrollPushSection id="concursos" accent="cyan" className="py-16 sm:py-24">
+    <ScrollPushSection id="concursos" accent="cyan" className="py-4 sm:py-8">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
           index="04"

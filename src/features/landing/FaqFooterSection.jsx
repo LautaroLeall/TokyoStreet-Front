@@ -8,7 +8,7 @@ export function FaqFooterSection() {
   const { faq } = EVENT_CONFIG;
 
   return (
-    <ScrollPushSection id="faq" accent="pink" className="py-16 sm:py-24">
+    <ScrollPushSection id="faq" accent="pink" className="py-4 sm:py-8">
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
         <SectionHeading
           index="09"

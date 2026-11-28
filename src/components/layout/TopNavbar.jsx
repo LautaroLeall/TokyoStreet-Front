@@ -93,7 +93,7 @@ export function TopNavbar() {
       <header
         className={`sticky top-0 z-40 h-14 transition-all duration-300 ${
           scrolled || menuOpen
-            ? "border-b border-cyan-300/20 bg-navy-950/92 shadow-[0_8px_30px_rgba(12,0,48,0.72)] backdrop-blur-xl"
+            ? "border-b border-cyan-300/20 bg-navy-950/95 shadow-[0_8px_30px_rgba(12,0,48,0.72)] backdrop-blur-xl"
             : "border-b border-white/[0.06] bg-navy-950/65 backdrop-blur-md"
         }`}
       >
@@ -261,7 +261,7 @@ export function TopNavbar() {
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="no-scrollbar relative max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-b border-cyan-300/20 bg-navy-950/98 px-5 pb-6 pt-2 shadow-2xl"
+              className="no-scrollbar relative max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-b border-cyan-300/20 bg-navy-950/95 px-5 pb-6 pt-2 shadow-2xl"
             >
               <div className="divide-y divide-white/[0.08]">
                 {navLinks.map((item, idx) => {

@@ -161,7 +161,7 @@ export function Hero3DStage() {
                 {hero.floatingStats.map((stat) => (
                   <div
                     key={stat.label}
-                    className="flex flex-col items-center justify-center rounded-md border border-cyan-300/35 bg-navy-950/92 px-2 py-2 text-center shadow-lg backdrop-blur-md"
+                    className="flex flex-col items-center justify-center rounded-md border border-cyan-300/35 bg-navy-950/90 px-2 py-2 text-center shadow-lg backdrop-blur-md"
                   >
                     <div className="flex items-baseline gap-1 whitespace-nowrap">
                       <span className="text-glow-cyan font-display text-sm leading-none text-white sm:text-base">

@@ -30,7 +30,7 @@ export function SiteFooter() {
   };
 
   return (
-    <footer className="relative z-10 overflow-hidden border-t border-cyan-300/18 bg-navy-950/95 pb-8 pt-12 backdrop-blur-md sm:pb-10 sm:pt-16">
+    <footer className="relative z-10 overflow-hidden border-t border-cyan-300/20 bg-navy-950/95 pb-8 pt-12 backdrop-blur-md sm:pb-10 sm:pt-16">
       {/* Línea láser sutil centrada en el borde superior */}
       <div
         aria-hidden="true"

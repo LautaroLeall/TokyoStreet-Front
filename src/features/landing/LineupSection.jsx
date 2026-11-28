@@ -26,7 +26,7 @@ import { scrollToSectionSmooth } from "@/lib/scrollToHero";
  * Sección 03 — Invitados Especiales y Jurados:
  * Escenario interactivo 3D tipo "Character Select" de anime/videojuego:
  * - Retrato holográfico 3D reactivo al cursor (encuadrado limpio sin repetir pies blancos)
- * - Biografía editorial abierta y selector táctil de retratos de los 9 protagonistas
+ * - Biografía editorial abierta y selector táctil de retratos de los 10 protagonistas
  * - Visor cero-scroll opcional para ver el flyer completo 4:5 oficial
  */
 export function LineupSection() {
@@ -112,7 +112,7 @@ export function LineupSection() {
   if (!activeMember) return null;
 
   return (
-    <ScrollPushSection id="invitados" accent="pink" className="py-16 sm:py-24">
+    <ScrollPushSection id="invitados" accent="pink" className="py-4 sm:py-8">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading

@@ -70,7 +70,7 @@ export function BottomSheetModal({
           animate={{ opacity: 1 }}
           exit={prefersReduced ? { opacity: 0 } : { opacity: 0 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className="fixed inset-0 z-50 flex items-end justify-center overscroll-none bg-navy-950/84 backdrop-blur-md sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center overscroll-none bg-navy-950/85 backdrop-blur-md sm:items-center sm:p-4"
           onClick={handleBackdropClick}
         >
           <motion.div

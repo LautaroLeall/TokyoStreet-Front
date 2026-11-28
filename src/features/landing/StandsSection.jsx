@@ -64,7 +64,7 @@ export function StandsSection() {
   );
 
   return (
-    <ScrollPushSection id="stands" accent="pink" className="py-16 sm:py-24">
+    <ScrollPushSection id="stands" accent="pink" className="py-4 sm:py-8">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading
@@ -315,7 +315,7 @@ export function StandsSection() {
                         />
                       ) : null}
 
-                      <div className="mt-7 flex items-center justify-between gap-3 border-t border-cyan-300/18 pt-5">
+                      <div className="mt-7 flex items-center justify-between gap-3 border-t border-cyan-300/20 pt-5">
                         {step > 1 ? (
                           <NeonButton
                             type="button"
