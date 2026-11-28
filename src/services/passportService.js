@@ -3,12 +3,17 @@ import {
   normalizeArPhone,
   normalizeDigits,
   normalizeSpaces,
+  validateArWhatsapp,
+  validateDni,
+  validateFullName,
 } from "@/lib/validators";
-import {
-  DEFAULT_MOCK_STAMPS,
-  getLocalParticipant,
-  saveLocalParticipant,
-} from "./mockEventStore";
+
+const SUPABASE_MISSING_ERROR = {
+  ok: false,
+  error: "supabase_not_configured",
+  message:
+    "Base de datos Supabase no configurada. Verificá las variables de entorno.",
+};
 
 // -----------------------------------------------------------------------------
 // DETECTOR DE NAVEGADOR EMBEBIDO (Instagram / WhatsApp / Facebook / TikTok)
@@ -36,7 +41,7 @@ export function detectInAppBrowser() {
 }
 
 // -----------------------------------------------------------------------------
-// NORMALIZADOR DE CONTRATO JSON (Mock <-> Supabase RPC)
+// NORMALIZADOR DE CONTRATO JSON (Supabase RPC)
 // -----------------------------------------------------------------------------
 function normalizePassportResponse(raw) {
   if (!raw || typeof raw !== "object") {
@@ -49,8 +54,18 @@ function normalizePassportResponse(raw) {
       registered: false,
       participant: null,
       stamps: [],
-      progress: { count: 0, target: 15, is_complete: false, is_winner: false },
+      progress: {
+        count: 0,
+        target: raw.stamps_target ?? 15,
+        is_complete: false,
+        is_winner: false,
+      },
       winner: null,
+      game_status: raw.game_status ?? null,
+      prize_cap: raw.prize_cap ?? null,
+      winners_confirmed: raw.winners_confirmed ?? null,
+      remaining_prizes: raw.remaining_prizes ?? null,
+      cap_reached: Boolean(raw.cap_reached),
     };
   }
 
@@ -71,11 +86,11 @@ function normalizePassportResponse(raw) {
   const rawTicket = raw.winner || raw.ticket || null;
   const winner = rawTicket
     ? {
-        ticket_code: rawTicket.ticket_code || rawTicket.code || "TS-8K2P-9M4Q",
-        code: rawTicket.code || rawTicket.ticket_code || "TS-8K2P-9M4Q",
+        ticket_code: rawTicket.ticket_code || rawTicket.code || "",
+        code: rawTicket.code || rawTicket.ticket_code || "",
         position: rawTicket.position || 1,
         status: rawTicket.status || "pending",
-        created_at: rawTicket.created_at || new Date().toISOString(),
+        created_at: rawTicket.created_at || null,
         delivered_at: rawTicket.delivered_at || null,
       }
     : null;
@@ -92,12 +107,12 @@ function normalizePassportResponse(raw) {
   const rawStand = raw.stamp || raw.stand || null;
   const stamp = rawStand
     ? {
-        stand_id: rawStand.stand_id ?? rawStand.id ?? 1,
-        stand_number: rawStand.stand_number ?? rawStand.number ?? 1,
+        stand_id: rawStand.stand_id ?? rawStand.id ?? null,
+        stand_number: rawStand.stand_number ?? rawStand.number ?? null,
         stand_name:
           rawStand.stand_name || rawStand.name || "Stand del Festival",
         stand_category: rawStand.stand_category || rawStand.category || null,
-        stamped_at: rawStand.stamped_at || new Date().toISOString(),
+        stamped_at: rawStand.stamped_at || null,
         method: rawStand.method || "qr",
       }
     : null;
@@ -131,18 +146,11 @@ function normalizePassportResponse(raw) {
 }
 
 // -----------------------------------------------------------------------------
-// FUNCIONES PÚBLICAS DEL SERVICIO DE PASAPORTE
+// FUNCIONES PÚBLICAS DEL SERVICIO DE PASAPORTE (100% SUPABASE REAL)
 // -----------------------------------------------------------------------------
 
 export async function ensureAnonymousSession() {
-  if (!isSupabaseConfigured || !supabase) {
-    return {
-      ok: true,
-      session: { user: { id: "mock-anonymous-user" } },
-      user: { id: "mock-anonymous-user" },
-      is_mock: true,
-    };
-  }
+  if (!isSupabaseConfigured || !supabase) return SUPABASE_MISSING_ERROR;
 
   try {
     const { data: sessionData, error: sessionError } =
@@ -172,49 +180,7 @@ export async function ensureAnonymousSession() {
 }
 
 export async function getMyPassport() {
-  if (!isSupabaseConfigured || !supabase) {
-    const local = getLocalParticipant();
-    if (!local) {
-      return normalizePassportResponse({
-        ok: true,
-        registered: false,
-        participant: null,
-        stamps: [],
-        progress: {
-          count: 0,
-          target: 15,
-          is_complete: false,
-          is_winner: false,
-        },
-        is_mock: true,
-      });
-    }
-
-    const count = local.stamps?.length || 0;
-    const isWinner = count >= 15;
-
-    return normalizePassportResponse({
-      ok: true,
-      registered: true,
-      participant: local.participant,
-      stamps: local.stamps || [],
-      progress: {
-        count,
-        target: 15,
-        is_complete: isWinner,
-        is_winner: isWinner,
-      },
-      winner: isWinner
-        ? {
-            ticket_code: local.ticket_code || "TS-8K2P-9M4Q",
-            position: 1,
-            status: local.ticket_status || "pending",
-            created_at: local.winner_at || new Date().toISOString(),
-          }
-        : null,
-      is_mock: true,
-    });
-  }
+  if (!isSupabaseConfigured || !supabase) return SUPABASE_MISSING_ERROR;
 
   const authRes = await ensureAnonymousSession();
   if (!authRes.ok) return authRes;
@@ -245,36 +211,16 @@ export async function registerParticipant({
   const cleanDni = normalizeDigits(dni);
   const cleanWa = normalizeArPhone(whatsapp);
 
-  if (!isSupabaseConfigured || !supabase) {
-    const mockData = {
-      participant: {
-        id: "mock-" + Math.random().toString(36).slice(2, 9),
-        full_name: cleanName,
-        dni_masked: `***${cleanDni.slice(-4)}`,
-        dni_raw: cleanDni,
-        whatsapp: cleanWa,
-        created_at: new Date().toISOString(),
-        marketing_opt_in: marketingOptIn,
-        privacy_version: privacyVersion,
-      },
-      stamps: DEFAULT_MOCK_STAMPS,
-    };
-    saveLocalParticipant(mockData);
+  const nameErr = validateFullName(cleanName, { requireLastName: true });
+  if (nameErr) return { ok: false, error: "invalid_name", message: nameErr };
 
-    return normalizePassportResponse({
-      ok: true,
-      registered: true,
-      participant: mockData.participant,
-      stamps: mockData.stamps,
-      progress: {
-        count: mockData.stamps.length,
-        target: 15,
-        is_complete: false,
-        is_winner: false,
-      },
-      is_mock: true,
-    });
-  }
+  const dniErr = validateDni(cleanDni);
+  if (dniErr) return { ok: false, error: "invalid_dni", message: dniErr };
+
+  const waErr = validateArWhatsapp(whatsapp);
+  if (waErr) return { ok: false, error: "invalid_whatsapp", message: waErr };
+
+  if (!isSupabaseConfigured || !supabase) return SUPABASE_MISSING_ERROR;
 
   const authRes = await ensureAnonymousSession();
   if (!authRes.ok) return authRes;
@@ -304,37 +250,7 @@ export async function recoverSession({ dni, whatsapp }) {
   const cleanDni = normalizeDigits(dni);
   const cleanWa = normalizeArPhone(whatsapp);
 
-  if (!isSupabaseConfigured || !supabase) {
-    const local = getLocalParticipant();
-    if (local && local.participant?.dni_raw === cleanDni) {
-      return normalizePassportResponse({
-        ok: true,
-        registered: true,
-        participant: local.participant,
-        stamps: local.stamps || DEFAULT_MOCK_STAMPS,
-        is_mock: true,
-      });
-    }
-    const recovered = {
-      participant: {
-        id: "mock-recovered-id",
-        full_name: "Participante Recuperado",
-        dni_masked: `***${cleanDni.slice(-4)}`,
-        dni_raw: cleanDni,
-        whatsapp: cleanWa,
-        created_at: new Date().toISOString(),
-      },
-      stamps: DEFAULT_MOCK_STAMPS,
-    };
-    saveLocalParticipant(recovered);
-    return normalizePassportResponse({
-      ok: true,
-      registered: true,
-      participant: recovered.participant,
-      stamps: recovered.stamps,
-      is_mock: true,
-    });
-  }
+  if (!isSupabaseConfigured || !supabase) return SUPABASE_MISSING_ERROR;
 
   const authRes = await ensureAnonymousSession();
   if (!authRes.ok) return authRes;
@@ -358,16 +274,7 @@ export async function recoverSession({ dni, whatsapp }) {
 }
 
 export async function generateNumericCode() {
-  if (!isSupabaseConfigured || !supabase) {
-    const pin = String(Math.floor(100000 + Math.random() * 900000));
-    return {
-      ok: true,
-      code: pin,
-      expires_at: new Date(Date.now() + 60000).toISOString(),
-      ttl_seconds: 60,
-      is_mock: true,
-    };
-  }
+  if (!isSupabaseConfigured || !supabase) return SUPABASE_MISSING_ERROR;
 
   const authRes = await ensureAnonymousSession();
   if (!authRes.ok) return authRes;
@@ -375,6 +282,29 @@ export async function generateNumericCode() {
   try {
     const { data, error } = await supabase.rpc("participant_generate_code");
     if (error) throw error;
+    if (data && data.ok === false && !data.message) {
+      if (data.error === "passport_already_complete") {
+        return {
+          ...data,
+          message:
+            "Ya completaste todos tus sellos. No necesitás generar más códigos PIN.",
+        };
+      }
+      if (data.error === "prize_cap_reached") {
+        return {
+          ...data,
+          message:
+            "El cupo de ganadores de esta edición ya se completó y el juego finalizó.",
+        };
+      }
+      if (data.error === "game_not_open") {
+        return {
+          ...data,
+          message:
+            "El circuito está pausado o cerrado por la Organización en este momento.",
+        };
+      }
+    }
     return data || { ok: false, error: "empty_response" };
   } catch (err) {
     return {
@@ -388,79 +318,7 @@ export async function generateNumericCode() {
 export async function redeemQrToken(token) {
   const cleanToken = String(token || "").trim();
 
-  if (!isSupabaseConfigured || !supabase) {
-    if (cleanToken === "expired" || cleanToken === "vencido") {
-      return { ok: false, error: "code_expired" };
-    }
-    if (cleanToken === "used" || cleanToken === "usado") {
-      return { ok: false, error: "code_already_used" };
-    }
-    if (cleanToken === "duplicate" || cleanToken === "repetido") {
-      return { ok: false, error: "already_stamped" };
-    }
-
-    const local = getLocalParticipant();
-    if (!local) return { ok: false, error: "not_registered" };
-
-    const currentStamps = local.stamps || DEFAULT_MOCK_STAMPS;
-    const nextSlot = currentStamps.length + 1;
-
-    const newStamp = {
-      stand_id: nextSlot + 10,
-      stand_number: nextSlot + 10,
-      stand_name: `Stand #${nextSlot + 10} del Festival`,
-      stand_category: "Feria Anime",
-      stamped_at: new Date().toISOString(),
-      method: "qr",
-    };
-
-    const updatedStamps = [...currentStamps, newStamp];
-    const isWinner = updatedStamps.length >= 15;
-
-    local.stamps = updatedStamps;
-    if (isWinner && !local.ticket_code) {
-      local.ticket_code = "TS-8K2P-9M4Q";
-      local.ticket_status = "pending";
-      local.winner_at = new Date().toISOString();
-    }
-    saveLocalParticipant(local);
-
-    try {
-      localStorage.setItem(
-        "ts_mock_last_used_token",
-        JSON.stringify({
-          token: cleanToken,
-          used_at: new Date().toISOString(),
-        }),
-      );
-    } catch {
-      // Ignorar
-    }
-
-    return normalizePassportResponse({
-      ok: true,
-      participant: local.participant,
-      stamps: updatedStamps,
-      stamp: newStamp,
-      progress: {
-        count: updatedStamps.length,
-        target: 15,
-        is_complete: isWinner,
-        is_winner: isWinner,
-      },
-      winner: isWinner
-        ? {
-            ticket_code: local.ticket_code || "TS-8K2P-9M4Q",
-            position: 1,
-            status: local.ticket_status || "pending",
-            created_at: local.winner_at || new Date().toISOString(),
-          }
-        : null,
-      is_winner: isWinner,
-      prize_status: isWinner ? "won" : "none",
-      is_mock: true,
-    });
-  }
+  if (!isSupabaseConfigured || !supabase) return SUPABASE_MISSING_ERROR;
 
   const authRes = await ensureAnonymousSession();
   if (!authRes.ok) return authRes;
@@ -483,17 +341,7 @@ export async function redeemQrToken(token) {
 }
 
 export async function getPublicStatus() {
-  if (!isSupabaseConfigured || !supabase) {
-    return {
-      ok: true,
-      game_status: "open",
-      prize_cap: 100,
-      awarded_prizes: 4,
-      remaining_prizes: 96,
-      stamps_target: 15,
-      is_mock: true,
-    };
-  }
+  if (!isSupabaseConfigured || !supabase) return SUPABASE_MISSING_ERROR;
 
   try {
     const { data, error } = await supabase.rpc("get_public_status");
