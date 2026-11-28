@@ -225,6 +225,33 @@ Registro cronológico de entregas, decisiones de interfaz, optimizaciones y prue
 
 ---
 
+## [2026-11-20] — Puesta a Producción Real (0% Mocks), Rediseño Minimalista `/org` y `/stand`, Contador de Visitas en Vivo, SEO y Suite Integral de Tests
+
+- **Eliminación 100% de Datos Mockeados y Conexión Productiva a Supabase São Paulo (`eppbynkygdbjqtrvnxyh`)**:
+  - Eliminación total de `src/services/mockEventStore.js` y de todos los botones/flujos de prueba en `/pasaporte` (`+1 Sello Demo`, `Simular 15/15 Ganador`), `/stand` (`Prueba rápida #1/#4/#29`, `Simular escaneo`) y `/org` (`Modo prueba`).
+  - Reescritura de `passportService.js`, `staffService.js` y `analyticsService.js` operando al 100% contra las RPCs reales de PostgreSQL y la Edge Function `admin-create-stand-users` (`sa-east-1`), reduciendo sus bundles a `< 5 KB` sin comprimir (`< 2 KB` gzip).
+  - `/org` arranca con `0/0 stands`, `0 participantes`, `0 ganadores` y `0 visitas` reales, sin claves hardcodeadas.
+- **Rediseño Minimalista Single-Line de `/org` y `/stand` + Control Real de Cupo**:
+  - Encabezados y barras de pestañas en **1 sola línea** con subrayado láser, eliminando tarjetas anidadas y quiebres de renglón en móvil.
+  - Escalabilidad de stands hasta `500` puestos con selector `Participa / No juega` y cierre automático del circuito al validar en `/org` el último premio del cupo (`prize_cap`), reflejado en vivo en `/stand`.
+- **Contador de Ingresos a la Web en Tiempo Real (`analyticsService.js`, `AppShell.jsx`, `OrgMesaAndControlTabs.jsx`)**:
+  - Registro automático de cada ingreso/navegación en `public.site_visits` vía `track_site_visit`, diferenciando canal de entrada (`Instagram`, `WhatsApp`, `Compartido`, `Directo` + generador de links `?ref=ig`, `?ref=wp`, `?ref=share`) y sección visitada (`Inicio`, `Entradas`, `Concursos`, `Stands`, `Pasaporte`, `/stand`, `/org`).
+- **Correcciones Técnicas Clave (`ValidatedField.jsx`, `useActiveSection.js`)**:
+  - Soporte dual (props directas + `children`) en `ValidatedField.jsx` con validaciones estrictas de nombre real, DNI argentino, WhatsApp y PIN de 6 dígitos.
+  - Reemplazo de `IntersectionObserver` con thresholds fijos en `useActiveSection.js` por cálculo preciso con `getBoundingClientRect()`, resolviendo el resaltado activo de secciones altas como `#concursos` en `TopNavbar`.
+- **Automatización Integral de SEO y Velocidad en Build (`scripts/viteSeoPlugin.js`, `index.html`, `usePageMeta.js`, `vercel.json`)**:
+  - Creación de plugin propio de Vite (`tokyoSeoAutomationPlugin`) que corre automáticamente en cada `vite build` (y cada deploy en Vercel) leyendo `VITE_APP_URL` y `event.config.js`:
+    - Genera automáticamente `sitemap.xml` con extensión **Google Image Sitemap** (`xmlns:image`, `<lastmod>` dinámico y las fotos WebP de las 10 figuras + galería + OG card).
+    - Genera automáticamente `robots.txt` y `llms.txt` (para buscadores de IA: ChatGPT Search, Perplexity, Gemini, Google AI Overviews).
+    - Inyecta el grafo `Schema.org @graph` completo (`Organization`, `WebSite`, `Festival` con 10 `performer`, `GeoCoordinates` de Club Floresta y 2 `offers`, `FAQPage` autogenerado con las 8 dudas frecuentes y `BreadcrumbList`).
+    - Prerrenderiza archivos HTML estáticos por ruta pública (`dist/pasaporte.html` con `Schema.org HowTo`, `dist/bases.html` y `dist/privacidad.html`) servidos con `cleanUrls: true, trailingSlash: false` en Vercel (`HTTP 200` instantáneo para Google, WhatsApp, Instagram y X entre por la ruta que entre).
+  - Preconexión rápida `preconnect`/`dns-prefetch` a Supabase São Paulo, Geo SEO local (`AR-T`, San Miguel de Tucumán), `<noscript>` semántico, `X-Robots-Tag: noindex, nofollow` en `/org`, `/stand` y `/s/*`, y comando único `npm run check:prod`.
+- **Suite Integral de Pruebas Automatizadas (`Vitest` + `React Testing Library` + `jsdom`) y Auditoría CSS/UI**:
+  - Incorporación de `npm run check:prod` (`lint` + `build` + 7 suites de tests): validadores, analítica/CSV, servicios Supabase, escenarios end-to-end completos (1 ganador, 2 ganadores, cambio de límite, pausa/cierre, desactivación de stands, creación de stands/usuarios), render completo sección por sección de toda la Landing y subpáginas, auditoría SEO/`dist/`, 0 mocks/emojis/secretos y **0 clases Tailwind CSS ignoradas en producción** (se corrigieron 22 clases CSS fantasma: token `danger`, espaciados `13`/`18`/`22` en `tailwind.config.js` y opacidades múltiplo de 5 en `TopNavbar`, `BottomSheetModal`, `AppShell`, `SiteFooter`, `AttractionsSection`, `Hero3DStage` y `StandsSection`).
+  - Tiempo real completo en `/pasaporte` (sondeo silencioso cada 1,5 s con PIN abierto y 3 s en libreta), vista mejorada de ganador (pendiente vs entregado), ocultación automática de botones QR/PIN al completar 15 sellos o al agotarse el cupo en `/pasaporte` y `/stand`, contraseña automática por defecto y copia completa de credenciales en `/org`.
+
+---
+
 ## [2026-11-20] — Incorporación Oficial de Martín Cancino como Jurado del Concurso de Dibujo
 
 - **Cartelera de Invitados y Jurados (`event.config.js`, `LineupSection.jsx`)**:
@@ -232,3 +259,18 @@ Registro cronológico de entregas, decisiones de interfaz, optimizaciones y prue
   - Nueva pestaña de filtrado **`Jurado Dibujo`** (`group: "dibujo"`) en la sección `#invitados` con enlace directo al concurso y a su perfil oficial de Instagram (`https://www.instagram.com/martincancinoarte/`).
 - **Sección de Concursos (`event.config.js`, `ContestsSection.jsx`)**:
   - Actualización de la ficha del **Concurso de Dibujo** con el avatar circular de **Martín Cancino**, etiqueta `Jurado: Martín Cancino`, enlace a `@martincancinoarte` y mantenimiento del canal de inscripción web coordinado vía WhatsApp con **Sahra Luna**.
+
+---
+
+## [2026-11-21] — Modularización Integral del Panel Organización (`/org`)
+
+- **División de archivos > 500 líneas en módulos enfocados (< 340 líneas cada uno)**:
+  - Reemplazo de `OrgMesaAndControlTabs.jsx` (607 líneas) por `OrgLoginView.jsx` (86), `OrgMesaTab.jsx` (175), `OrgControlTab.jsx` (185) y `OrgTrafficPanel.jsx` (124).
+  - Reemplazo de `OrgStandsAndWinnersTabs.jsx` (728 líneas) por `OrgStandsTab.jsx` (330), `OrgStandToolsPanels.jsx` (223), `OrgStandRow.jsx` (79) y `OrgWinnersTab.jsx` (143).
+  - Separación de `useOrgDashboard.js` (652 líneas) en `useOrgDashboard.js` (250), `useOrgStandsManager.js` (271) y `useOrgMesaAndWinners.js` (146), manteniendo intacto su contrato de retorno.
+  - Extracción de constantes y formato de portapapeles de accesos a `src/lib/orgConstants.js` (75) y `src/lib/standAccessClipboard.js` (62), validado con `npm run check:prod` (`0` warnings ESLint, build OK y `48/48` tests Vitest en verde).
+- **Endurecimiento Final de Sincronización en Tiempo Real (`useStandCounter.js`, `WinnerTicketModal.jsx`, `PassportEntryPage.jsx`, `RedeemTokenPage.jsx`, `useOrgDashboard.js`, `useOrgMesaAndWinners.js`)**:
+  - `/stand` (sondeo cada `2 s`): regeneración automática si `/org` revoca el QR (`revoked`/`expired`), actualización inmediata de `stand_status`, cierre de sesión limpio ante revocación de credenciales y desacoplo del vencimiento de 75 s del updater del contador.
+  - `/pasaporte` y `WinnerTicketModal`: actualización en vivo cada `2 s` cuando el ticket está pendiente en Mesa (pasa a `"PREMIO ENTREGADO"` o `"Cupo Agotado"` sin recargar), cierre automático del modal PIN con aviso si se pausa/cierra el juego y corrección de clase CSS (`text-lg`).
+  - `/s/:token`: detección inmediata de juego cerrado/cupo completo/pausado incluso para usuarios aún no registrados.
+  - `/org` (sondeo cada `3 s`): actualización en vivo de la lista de stands en la solapa `Stands` y sincronización automática del ticket abierto en `Mesa` para operación multi-dispositivo.
