@@ -1,23 +1,13 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import {
-  LogOut,
-  RefreshCw,
-  ShieldAlert,
-  Store,
-  Trophy,
-  Users,
-} from "lucide-react";
+import { LogOut, RefreshCw } from "lucide-react";
 import { useOrgDashboard } from "@/hooks/useOrgDashboard";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import {
-  OrgControlTab,
-  OrgLoginView,
-  OrgMesaTab,
-} from "./components/OrgMesaAndControlTabs";
-import {
-  OrgStandsTab,
-  OrgWinnersTab,
-} from "./components/OrgStandsAndWinnersTabs";
+import { ORG_TABS } from "@/lib/orgConstants";
+import { OrgControlTab } from "./components/OrgControlTab";
+import { OrgLoginView } from "./components/OrgLoginView";
+import { OrgMesaTab } from "./components/OrgMesaTab";
+import { OrgStandsTab } from "./components/OrgStandsTab";
+import { OrgWinnersTab } from "./components/OrgWinnersTab";
 
 export default function OrgPanelPage() {
   usePageMeta({
@@ -54,6 +44,8 @@ export default function OrgPanelPage() {
     setStandSearch,
     categoryFilter,
     setCategoryFilter,
+    standStatusFilter,
+    setStandStatusFilter,
     standPageSize,
     setStandPageSize,
     setStandPage,
@@ -79,6 +71,7 @@ export default function OrgPanelPage() {
     importingCsv,
     provisioningUsers,
     provisionedList,
+    sessionPasswords,
     standToolNotice,
     setStandToolNotice,
     filteredStands,
@@ -91,7 +84,6 @@ export default function OrgPanelPage() {
     fetchDashboard,
     fetchWinners,
     handleLogin,
-    handleDemoOrgLogin,
     handleLogout,
     handleSetGameStatus,
     handleTicketInputChange,
@@ -111,12 +103,7 @@ export default function OrgPanelPage() {
   if (loadingInitial) {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-navy-950 px-4">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-pink-500 border-t-transparent shadow-glow-pink-sm" />
-          <p className="font-mono text-xs uppercase tracking-wider text-pink-400">
-            Conectando centro de mando...
-          </p>
-        </div>
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-pink-500 border-t-transparent" />
       </main>
     );
   }
@@ -131,32 +118,52 @@ export default function OrgPanelPage() {
         loginError={loginError}
         loggingIn={loggingIn}
         onLogin={handleLogin}
-        onDemoLogin={handleDemoOrgLogin}
       />
     );
   }
 
+  const totalStands = dashboard.total_stands ?? standsList.length;
+  const activeStands =
+    dashboard.active_stands ??
+    standsList.filter((s) => s.status === "active").length;
+  const confirmedWinners = dashboard.tickets_delivered || 0;
+  const prizeCap = dashboard.prize_cap || 100;
+  const pendingWinnersList = winnersList.filter((w) => w.status === "pending");
+
+  const isGameOpen =
+    dashboard.game_status === "open" && confirmedWinners < prizeCap;
+
   return (
-    <div className="mx-auto flex min-h-dvh w-full flex-col bg-navy-950 px-4 py-4 sm:px-6 lg:max-w-6xl lg:py-6">
-      <header className="flex items-center justify-between gap-3 border-b border-pink-500/25 pb-3">
-        <div className="min-w-0">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-pink-400 sm:text-xs">
-            TOKYO STREET // MESA DE INFORMES
-          </p>
-          <h1 className="truncate font-display text-base uppercase tracking-wide text-white sm:text-2xl">
-            Control de Premios y Evento
+    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col bg-navy-950 px-4 py-4 sm:px-6 sm:py-6">
+      {/* Encabezado minimalista en 1 sola línea */}
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+              isGameOpen ? "bg-ok shadow-[0_0_8px_#22c55e]" : "bg-warn"
+            }`}
+          />
+          <h1 className="truncate font-display text-base uppercase tracking-wide text-white sm:text-xl">
+            Organización
           </h1>
+          <span className="hidden whitespace-nowrap font-mono text-xs text-lilac-400 sm:inline">
+            · {confirmedWinners}/{prizeCap} premios · {activeStands}/
+            {totalStands} stands
+          </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="whitespace-nowrap rounded-full border border-white/10 bg-navy-900 px-2.5 py-1 font-mono text-[11px] font-bold text-cyan-300 sm:hidden">
+            {confirmedWinners}/{prizeCap}
+          </span>
           <button
             type="button"
             onClick={fetchDashboard}
-            aria-label="Actualizar datos en vivo"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-cyan-300/30 text-cyan-300 transition hover:bg-navy-900 active:scale-95"
+            aria-label="Actualizar"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-lilac-300 transition hover:border-cyan-300 hover:text-cyan-300"
           >
             <RefreshCw
-              className={`h-4 w-4 ${loadingDash ? "animate-spin" : ""}`}
+              className={`h-3.5 w-3.5 ${loadingDash ? "animate-spin" : ""}`}
               aria-hidden="true"
             />
           </button>
@@ -164,118 +171,58 @@ export default function OrgPanelPage() {
             type="button"
             onClick={handleLogout}
             aria-label="Cerrar sesión"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 text-lilac-300 transition hover:border-danger hover:text-danger active:scale-95"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-lilac-300 transition hover:border-danger hover:text-danger"
           >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       </header>
 
-      <div className="mt-3.5 rounded-xl border border-white/10 bg-navy-900/60 p-3 backdrop-blur-sm sm:p-4">
-        <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-3 sm:divide-x sm:divide-white/10 lg:grid-cols-6">
-          <div className="px-1 py-1">
-            <span className="font-mono text-[11px] text-lilac-300">
-              Asistentes con DNI
-            </span>
-            <div className="mt-0.5 font-display text-xl font-bold text-white sm:text-2xl">
-              {dashboard.participants || 0}
-            </div>
-          </div>
-          <div className="px-1 py-1">
-            <span className="font-mono text-[11px] text-lilac-300">
-              Sellos totales
-            </span>
-            <div className="mt-0.5 font-display text-xl font-bold text-white sm:text-2xl">
-              {dashboard.stamps || 0}
-            </div>
-          </div>
-          <div className="px-1 py-1">
-            <span className="font-mono text-[11px] text-lilac-300">
-              Stands activos
-            </span>
-            <div className="mt-0.5 font-display text-xl font-bold text-white sm:text-2xl">
-              {dashboard.active_stands || 0}
-              <span className="text-xs font-normal text-lilac-400"> / 70</span>
-            </div>
-          </div>
-          <div className="px-1 py-1">
-            <span className="font-mono text-[11px] text-lilac-300">
-              Ganadores (15/15)
-            </span>
-            <div className="mt-0.5 font-display text-xl font-bold text-warn sm:text-2xl">
-              {dashboard.completed || 0}
-              <span className="text-xs font-normal text-lilac-400">
-                {" "}
-                / {dashboard.prize_cap || 100}
-              </span>
-            </div>
-          </div>
-          <div className="px-1 py-1">
-            <span className="font-mono text-[11px] text-lilac-300">
-              Por entregar
-            </span>
-            <div className="mt-0.5 font-display text-xl font-bold text-pink-400 sm:text-2xl">
-              {dashboard.tickets_pending || 0}
-            </div>
-          </div>
-          <div className="px-1 py-1">
-            <span className="font-mono text-[11px] text-lilac-300">
-              Entregados
-            </span>
-            <div className="mt-0.5 font-display text-xl font-bold text-ok sm:text-2xl">
-              {dashboard.tickets_delivered || 0}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <nav aria-label="Secciones del panel" className="mt-3.5">
-        <div className="grid grid-cols-4 gap-1 rounded-xl border border-pink-500/20 bg-navy-900/90 p-1 text-xs">
-          {[
-            { id: "mesa", label: "Mesa", icon: Trophy },
-            { id: "killswitch", label: "Control", icon: ShieldAlert },
-            { id: "stands", label: "Stands", icon: Store },
-            { id: "ganadores", label: "Ganadores", icon: Users },
-          ].map((item) => {
+      {/* Navbar limpio de 1 sola línea con subrayado láser (sin cajas ni renglones dobles) */}
+      <nav
+        aria-label="Secciones del panel"
+        className="mt-4 border-b border-white/10"
+      >
+        <div className="grid grid-cols-4">
+          {ORG_TABS.map((item) => {
             const selected = tab === item.id;
-            const Icon = item.icon;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`relative flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-lg py-1.5 font-mono text-[11px] font-bold uppercase transition sm:flex-row sm:gap-2 sm:py-2 sm:text-xs ${
-                  selected ? "text-white" : "text-lilac-400 hover:text-pink-300"
+                className={`relative whitespace-nowrap pb-3 pt-1 text-center font-mono text-xs font-bold uppercase tracking-wider transition-colors sm:text-sm ${
+                  selected ? "text-white" : "text-lilac-400 hover:text-cyan-300"
                 }`}
               >
+                <span>{item.label}</span>
                 {selected ? (
                   <motion.span
-                    layoutId="org-tab-active-glow"
-                    transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-pink-600 shadow-glow-pink-sm"
+                    layoutId="org-clean-tab-laser"
+                    transition={{ type: "spring", stiffness: 420, damping: 30 }}
+                    className="absolute inset-x-0 -bottom-[1px] h-[2px] bg-gradient-to-r from-pink-500 to-cyan-300 shadow-glow-pink-sm"
                   />
                 ) : null}
-                <span className="relative z-10 flex items-center gap-1.5">
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{item.label}</span>
-                </span>
               </button>
             );
           })}
         </div>
       </nav>
 
-      <div className="mt-4 flex-1">
+      {/* Contenido de cada pestaña */}
+      <div className="mt-5 flex-1">
         <AnimatePresence mode="wait" initial={false}>
           {tab === "mesa" ? (
             <motion.div
               key="tab-mesa"
-              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
+              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
-              transition={{ duration: 0.2 }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.16 }}
             >
               <OrgMesaTab
+                dashboard={dashboard}
+                pendingWinners={pendingWinnersList}
                 ticketInput={ticketInput}
                 setTicketInput={setTicketInput}
                 verifyingTicket={verifyingTicket}
@@ -294,10 +241,10 @@ export default function OrgPanelPage() {
           ) : tab === "killswitch" ? (
             <motion.div
               key="tab-killswitch"
-              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
+              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
-              transition={{ duration: 0.2 }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.16 }}
             >
               <OrgControlTab
                 dashboard={dashboard}
@@ -314,10 +261,10 @@ export default function OrgPanelPage() {
           ) : tab === "stands" ? (
             <motion.div
               key="tab-stands"
-              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
+              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
-              transition={{ duration: 0.2 }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.16 }}
             >
               <OrgStandsTab
                 standsList={standsList}
@@ -325,6 +272,8 @@ export default function OrgPanelPage() {
                 setStandSearch={setStandSearch}
                 categoryFilter={categoryFilter}
                 setCategoryFilter={setCategoryFilter}
+                standStatusFilter={standStatusFilter}
+                setStandStatusFilter={setStandStatusFilter}
                 standPageSize={standPageSize}
                 setStandPageSize={setStandPageSize}
                 setStandPage={setStandPage}
@@ -339,6 +288,7 @@ export default function OrgPanelPage() {
                 importingCsv={importingCsv}
                 provisioningUsers={provisioningUsers}
                 provisionedList={provisionedList}
+                sessionPasswords={sessionPasswords}
                 standToolNotice={standToolNotice}
                 setStandToolNotice={setStandToolNotice}
                 filteredStands={filteredStands}
@@ -357,10 +307,10 @@ export default function OrgPanelPage() {
           ) : (
             <motion.div
               key="tab-ganadores"
-              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
+              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
-              transition={{ duration: 0.2 }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.16 }}
             >
               <OrgWinnersTab
                 dashboard={dashboard}
