@@ -119,6 +119,16 @@ export function NumericCodeModal({ open, onClose }) {
                 }}
               />
             </div>
+
+            {secondsLeft > 0 && code ? (
+              <p className="mt-3 inline-flex items-center justify-center gap-1.5 font-mono text-[11px] text-cyan-300">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-ok" />
+                <span>
+                  En vivo: tu libreta se actualizará sola apenas el stand valide
+                  este PIN
+                </span>
+              </p>
+            ) : null}
           </div>
         )}
 
