@@ -1,23 +1,118 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://tokyostreet.com.ar/</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://tokyo-street-3va.vercel.app/</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>daily</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/og-tokyo-street.jpg</image:loc>
+      <image:title>Tokyo Street — 3.ª Edición · Domingo 13 de diciembre en Tucumán</image:title>
+      <image:caption>Festival de Anime, K-Pop, Cosplay, Dibujo, +70 stands y Pasaporte QR en Club Sportivo Floresta</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/brand/logo-tokyo-street-3ra.webp</image:loc>
+      <image:title>Logo oficial Tokyo Street 3.ª Edición</image:title>
+      <image:caption>Identidad visual oficial de Tokyo Street Tucumán 2026</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/lineup/invitado-especial-ark.webp</image:loc>
+      <image:title>ARK — Invitado Especial · Show en Vivo en Tokyo Street Tucumán</image:title>
+      <image:caption>ARK (J-Rock · Visual Kei · Música de Videojuegos) en Tokyo Street 3.ª Edición, Club Sportivo Floresta</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/lineup/invitado-especial-kidd.webp</image:loc>
+      <image:title>Kidd.Moi — Invitado Especial en Tokyo Street Tucumán</image:title>
+      <image:caption>Kidd.Moi (Cosplay · Creatividad &amp; Personajes) en Tokyo Street 3.ª Edición, Club Sportivo Floresta</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/lineup/jurado-kpop-ivy.webp</image:loc>
+      <image:title>Ivy — Jurado Concurso de K-Pop en Tokyo Street Tucumán</image:title>
+      <image:caption>Ivy (Integrante de Quantum) en Tokyo Street 3.ª Edición, Club Sportivo Floresta</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/lineup/jurado-kpop-sabb.webp</image:loc>
+      <image:title>Sabb — Jurado Concurso de K-Pop en Tokyo Street Tucumán</image:title>
+      <image:caption>Sabb (Integrante de Quantum) en Tokyo Street 3.ª Edición, Club Sportivo Floresta</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/lineup/jurado-kpop-lucy.webp</image:loc>
+      <image:title>Lucy — Jurado Concurso de K-Pop en Tokyo Street Tucumán</image:title>
+      <image:caption>Lucy (Integrante de Quantum) en Tokyo Street 3.ª Edición, Club Sportivo Floresta</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/lineup/jurado-cosplay-jony.webp</image:loc>
+      <image:title>Jony Cosplay — Jurado de Cosplay &amp; Pasarela en Tokyo Street Tucumán</image:title>
+      <image:caption>Jony Cosplay (Confección · Performance) en Tokyo Street 3.ª Edición, Club Sportivo Floresta</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/lineup/jurado-cosplay-robin.webp</image:loc>
+      <image:title>Robin — Jurado de Cosplay en Tokyo Street Tucumán</image:title>
+      <image:caption>Robin (Caracterización · Trayectoria) en Tokyo Street 3.ª Edición, Club Sportivo Floresta</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/lineup/jurado-canto-micky.webp</image:loc>
+      <image:title>Micky-San — Jurado Concurso de Canto en Tokyo Street Tucumán</image:title>
+      <image:caption>Micky-San (Voz · Cultura Anime &amp; Geek) en Tokyo Street 3.ª Edición, Club Sportivo Floresta</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/lineup/jurado-canto-pola.webp</image:loc>
+      <image:title>Pola — Jurada Concurso de Canto en Tokyo Street Tucumán</image:title>
+      <image:caption>Pola (Interpretación · Música) en Tokyo Street 3.ª Edición, Club Sportivo Floresta</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/lineup/jurado-dibujo-martin.webp</image:loc>
+      <image:title>Martín Cancino — Jurado Concurso de Dibujo en Tokyo Street Tucumán</image:title>
+      <image:caption>Martín Cancino (Ilustrador &amp; Caricaturista) en Tokyo Street 3.ª Edición, Club Sportivo Floresta</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/gallery/fotos-01.webp</image:loc>
+      <image:title>Set de fotografía neón · 2.ª edición</image:title>
+      <image:caption>Cosplay de antihéroe táctico posando sobre plataforma iluminada en el set de Tokyo Street, 2.ª edición</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/gallery/fotos-02.webp</image:loc>
+      <image:title>Caracterización &amp; capa · 2.ª edición</image:title>
+      <image:caption>Cosplay de superhéroe con traje blanco y dorado desplegando su capa en el set de Tokyo Street, 2.ª edición</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/gallery/fotos-03.webp</image:loc>
+      <image:title>Armadura &amp; utilería · 2.ª edición</image:title>
+      <image:caption>Cosplay de guerrero cyberpunk con máscara mecánica y guadaña en el set de Tokyo Street, 2.ª edición</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/gallery/fotos-04.webp</image:loc>
+      <image:title>Pose de combate · 2.ª edición</image:title>
+      <image:caption>Cosplay de ninja clásico en pose de artes marciales frente a los neones de Tokyo Street, 2.ª edición</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/gallery/fotos-05.webp</image:loc>
+      <image:title> FX &amp; terror oriental · 2.ª edición</image:title>
+      <image:caption>Cosplay escénico con halo dorado, máscara y cetro ritual en el set de Tokyo Street, 2.ª edición</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/gallery/fotos-06.webp</image:loc>
+      <image:title>Forja &amp; detalle · 2.ª edición</image:title>
+      <image:caption>Cosplay de guerrero espartano con espadas dobles y humo de escena en Tokyo Street, 2.ª edición</image:caption>
+    </image:image>
   </url>
   <url>
-    <loc>https://tokyostreet.com.ar/pasaporte</loc>
+    <loc>https://tokyo-street-3va.vercel.app/pasaporte</loc>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://tokyostreet.com.ar/privacidad</loc>
+    <loc>https://tokyo-street-3va.vercel.app/bases</loc>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
+    <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://tokyostreet.com.ar/bases</loc>
+    <loc>https://tokyo-street-3va.vercel.app/privacidad</loc>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
+    <priority>0.4</priority>
   </url>
 </urlset>
