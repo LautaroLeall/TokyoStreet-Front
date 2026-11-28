@@ -43,7 +43,7 @@ export function downloadStandCredentialsCsv(creds) {
   const origin =
     typeof window !== "undefined"
       ? window.location.origin
-      : "https://tokyostreet.com.ar";
+      : "https://tokyo-street-3va.vercel.app";
 
   const body = creds
     .map(
@@ -52,7 +52,7 @@ export function downloadStandCredentialsCsv(creds) {
     )
     .join("\n");
 
-  triggerCsvDownload("credenciales-70-stands-tokyo-street.csv", header + body);
+  triggerCsvDownload("credenciales-stands-tokyo-street.csv", header + body);
 }
 
 export function downloadWinnersCsv(winnersList) {

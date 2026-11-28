@@ -1,3 +1,8 @@
+import {
+  resolveSectionFromLocation,
+  trackSiteVisit,
+} from "@/services/analyticsService";
+
 /**
  * Desplaza suavemente hasta el inicio absoluto (Hero #inicio),
  * aprovechando la instancia activa de Lenis si existe o el scroll nativo como respaldo.
@@ -8,6 +13,9 @@ export function scrollToHeroSmooth() {
   if (window.location.hash) {
     window.history.replaceState(null, "", window.location.pathname);
   }
+  window.dispatchEvent(
+    new CustomEvent("tokyo:section-nav", { detail: { hash: "" } }),
+  );
 
   window.requestAnimationFrame(() => {
     const lenis = window.__tokyoLenis;
@@ -27,6 +35,14 @@ export function scrollToHeroSmooth() {
 export function scrollToSectionSmooth(hash) {
   if (typeof window === "undefined" || !hash) return;
   const cleanId = hash.replace(/^#/, "");
+  const sectionKey = resolveSectionFromLocation("/", cleanId);
+  if (sectionKey !== "home") {
+    trackSiteVisit(sectionKey);
+  }
+
+  window.dispatchEvent(
+    new CustomEvent("tokyo:section-nav", { detail: { hash: cleanId } }),
+  );
 
   window.requestAnimationFrame(() => {
     const target = document.getElementById(cleanId);

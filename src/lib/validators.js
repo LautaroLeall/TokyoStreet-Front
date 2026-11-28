@@ -33,7 +33,6 @@ export function normalizeArPhone(raw = "") {
   if (digits.startsWith("0")) {
     digits = digits.slice(1);
   }
-  // Remueve el prefijo móvil histórico "15" si quedó en medio de un número de 12 dígitos
   if (digits.length === 12 && digits.slice(2, 4) === "15") {
     digits = digits.slice(0, 2) + digits.slice(4);
   } else if (digits.length === 12 && digits.slice(3, 5) === "15") {
@@ -57,6 +56,15 @@ export function formatArPhoneDisplay(raw = "") {
 }
 
 /**
+ * Formatea un DNI con puntos separadores de miles (ej. 41.823.904).
+ */
+export function formatDniDisplay(raw = "") {
+  const digits = normalizeDigits(raw);
+  if (!digits) return "";
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+/**
  * Valida nombre y apellido real (al menos nombre + apellido, sin números ni símbolos extraños).
  */
 export function validateFullName(value, { requireLastName = false } = {}) {
@@ -67,10 +75,13 @@ export function validateFullName(value, { requireLastName = false } = {}) {
   if (!/^[\p{L}\s'.-]+$/u.test(clean)) {
     return "Usá únicamente letras y espacios (sin números ni símbolos).";
   }
+  if (/(.)\1{3,}/i.test(clean)) {
+    return "Ingresá un nombre y apellido reales (sin letras repetidas).";
+  }
   if (requireLastName) {
     const words = clean.split(" ").filter((w) => w.length >= 2);
     if (words.length < 2) {
-      return "Ingresá nombre y apellido completos (ej. Sofía Morales).";
+      return "Ingresá tu nombre y apellido completos (mínimo 2 palabras, ej. Sofía Morales).";
     }
   }
   return null;
@@ -94,16 +105,21 @@ export function validateBrandName(value) {
 }
 
 /**
- * Valida un número de WhatsApp argentino real (rechaza secuencias repetidas falsas).
+ * Valida un número de WhatsApp argentino real (10 dígitos sin 0 ni 15, código de área válido).
  */
 export function validateArWhatsapp(value) {
   const localDigits = normalizeArPhone(value);
   if (!localDigits) return "Ingresá tu número de WhatsApp.";
-  if (localDigits.length < 10 || localDigits.length > 11) {
+  if (localDigits.length !== 10) {
     return "Ingresá código de área + número (10 dígitos sin 0 ni 15, ej. 381 555 1234).";
   }
+  if (!/^(11|2\d|3\d)\d{7,8}$/.test(localDigits)) {
+    return "El código de área no es válido para Argentina (ej. 381, 11, 387, 351).";
+  }
+  const subscriberPart = localDigits.slice(-6);
   if (
     /^(\d)\1+$/.test(localDigits) ||
+    /^(\d)\1+$/.test(subscriberPart) ||
     localDigits === "1234567890" ||
     localDigits === "0123456789"
   ) {
@@ -118,7 +134,6 @@ export function validateArWhatsapp(value) {
 export function sanitizeInstagramInput(raw = "") {
   const trimmed = String(raw).trim().replace(/\s+/g, "");
   if (!trimmed) return "";
-  // Si pegan una URL completa de instagram.com/usuario, extrae el handle automáticamente
   const urlMatch = trimmed.match(/instagram\.com\/([a-zA-Z0-9._]+)/i);
   if (urlMatch?.[1]) {
     return `@${urlMatch[1].slice(0, 30)}`;
@@ -170,11 +185,49 @@ export function validateStandProposal(value) {
   return null;
 }
 
+/**
+ * Valida un DNI argentino real (7 a 9 dígitos, mayor a 1.000.000, sin secuencias falsas).
+ */
 export function validateDni(value) {
   const digits = normalizeDigits(value);
   if (!digits) return "Ingresá tu número de DNI.";
   if (!/^[0-9]{7,9}$/.test(digits)) {
-    return "El DNI debe tener entre 7 y 9 números, sin letras.";
+    return "El DNI debe tener entre 7 y 8 números (hasta 9 máx.), sin puntos ni letras.";
+  }
+  const numericVal = Number.parseInt(digits, 10);
+  if (
+    Number.isNaN(numericVal) ||
+    numericVal < 1000000 ||
+    numericVal > 999999999
+  ) {
+    return "Ingresá un número de DNI válido (mayor a 1.000.000).";
+  }
+  if (
+    /^(\d)\1+$/.test(digits) ||
+    digits === "12345678" ||
+    digits === "1234567" ||
+    digits === "87654321"
+  ) {
+    return "Ingresá tu número de DNI real (se verificará en mano al entregar premios).";
+  }
+  return null;
+}
+
+/**
+ * Valida el PIN numérico de 6 dígitos que el comprador le dicta al feriante en /stand.
+ */
+export function validateStandPin(value) {
+  const digits = normalizeDigits(value);
+  if (!digits) return "Ingresá el PIN de 6 dígitos del comprador.";
+  if (digits.length < 6) {
+    const missing = 6 - digits.length;
+    return `${missing === 1 ? "Falta 1 dígito" : `Faltan ${missing} dígitos`} (deben ser 6 números).`;
+  }
+  if (digits.length > 6) {
+    return "El PIN debe tener exactamente 6 dígitos.";
+  }
+  if (/^(\d)\1+$/.test(digits)) {
+    return "El PIN ingresado no es válido (no puede tener los 6 números iguales).";
   }
   return null;
 }
