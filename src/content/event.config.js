@@ -145,7 +145,7 @@ export const EVENT_CONFIG = {
     { id: "concursos", label: "Concursos", href: "#concursos" },
     { id: "stands", label: "Stands", href: "#stands" },
     { id: "pasaporte", label: "Pasaporte", href: "#pasaporte" },
-    { id: "ubicacion", label: "Cómo llegar", href: "#ubicacion" },
+    { id: "ubicacion", label: "Cronograma y mapa", href: "#ubicacion" },
     { id: "faq", label: "Preguntas", href: "#faq" },
   ],
 
@@ -154,12 +154,13 @@ export const EVENT_CONFIG = {
     liveSubtext:
       "La calle ya está encendida. Recorré los stands y sumá tus 15 sellos.",
     endedBanner: "Edición finalizada",
-    primaryCta: "Comprar entrada",
+    primaryCta: "Ver entradas",
     passportCta: "Abrir mi Pasaporte",
     secondaryCtas: [
       { label: "Inscribirme a concurso", href: "#concursos" },
+      { label: "Cronograma oficial", href: "#cronograma" },
       { label: "Solicitar stand", href: "#stands" },
-      { label: "Cómo llegar", href: "#ubicacion" },
+      { label: "Sorteos de entradas", href: "#sorteos" },
     ],
     floatingStats: [
       { value: "+70", label: "Stands", jp: "市" },
@@ -167,6 +168,9 @@ export const EVENT_CONFIG = {
       { value: "15", label: "Sellos QR", jp: "印" },
     ],
     marqueeItems: [
+      "CRONOGRAMA OFICIAL 13 A 21 HS",
+      "ANTICIPADAS CREDIMAS $6.500",
+      "ENTRADA EN PUERTA $8.000",
       "SHOW VOCALOID",
       "ARK · J-ROCK & VISUAL KEI",
       "KIDD.MOI INVITADO",
@@ -254,41 +258,28 @@ export const EVENT_CONFIG = {
     ],
   },
 
-  // F-03: Entradas — 2.ª preventa ($6.500)
+  // F-03: Entradas — Anticipadas exclusivas en CREDIMAS ($6.500) + Puerta ($8.000) + Accesos gratuitos
   tickets: {
     eyebrow: "Accesos oficiales",
     title: "Conseguí tu entrada",
-    stageLabel: "2.ª preventa activa",
+    stageLabel: "Anticipadas · Único canal activo",
     priceFormatted: "$6.500",
-    currencyNote: "ARS · Valor por persona",
-    online: {
-      badge: "Canal Online Oficial",
-      title: "Entrada virtual",
-      contactName: "Sahra Luna",
-      role: "Organización Tokyo Street",
-      phone: "5493813332116",
-      displayPhone: "(381) 333-2116",
-      // A2 RESUELTO: Canal de compra directa coordinada por WhatsApp con Sahra Luna
-      purchaseUrl:
-        "https://wa.me/5493813332116?text=%C2%A1Hola%20Sahra!%20Te%20escribo%20desde%20la%20web%20oficial%20de%20Tokyo%20Street%20para%20comprar%20mi%20entrada%20online%20(2.%C2%AA%20preventa%20%246.500).",
-      description:
-        "Adquirila de forma anticipada y directa por WhatsApp con Sahra Luna, encargada oficial de ventas de Tokyo Street.",
-      ctaEnabled: "Comprar por WhatsApp (Sahra Luna)",
-      ctaDisabled: "Canal online próximamente",
-      disabledHint:
-        "El enlace de compra online se habilitará apenas la organización confirme el canal.",
-      doorProcedure:
-        "Para la validación en puerta deberás presentar tu comprobante de compra y el DNI informado al momento de la reserva.",
-    },
-    // NUEVO PUNTO DE VENTA OFICIAL: CREDIMAS
+    priceNumber: 6500,
+    currencyNote: "ARS · Anticipada en CREDIMAS",
+    // ÚNICO CANAL ACTIVO DE VENTA DE ANTICIPADAS: CREDIMAS
     credimas: {
-      badge: "Nuevo Punto de Venta Oficial",
+      badge: "Único canal activo de anticipadas",
       partnerName: "CREDIMAS",
       tagline: "Todo más fácil",
-      highlightPromo: "3 Cuotas sin interés",
-      promoDetail: "¡3 cuotas sin interés con Tarjeta Credimas!",
+      highlightPromo: "Efectivo o 3 cuotas sin interés",
+      paymentMethods: [
+        "Efectivo ($6.500)",
+        "3 cuotas sin interés con Tarjeta Credimas",
+      ],
+      promoDetail:
+        "Aboná tu anticipada al valor oficial de preventa ($6.500) en efectivo o en 3 cuotas sin interés con tu Tarjeta Credimas.",
       hours: "Lunes a Viernes 08:30 a 13:30 hs · Sábados 09:00 a 13:00 hs",
-      kidsFreeLabel: "Niños de hasta 10 años ingresan GRATIS",
+      kidsFreeLabel: "Niños hasta 10 años gratis",
       branches: [
         {
           name: "Casa Central",
@@ -320,20 +311,148 @@ export const EVENT_CONFIG = {
         },
       ],
     },
-    physical: {
-      badge: "Punto de Venta Oficial",
-      title: "Entrada física",
-      placeName: "Akarumi Yume Manga Café",
-      address: "Muñecas 569, San Miguel de Tucumán",
-      hours: "Lunes a sábados en horario comercial",
-      googleMapsUrl:
-        "https://www.google.com/maps/search/?api=1&query=Akarumi+Yume+Manga+Caf%C3%A9+Mu%C3%B1ecas+569+San+Miguel+de+Tucum%C3%A1n",
-      ctaMap: "Ver ubicación en Google Maps",
+    door: {
+      badge: "El día del evento · Domingo 13/12",
+      title: "Entrada en puerta",
+      priceFormatted: "$8.000",
+      priceNumber: 8000,
+      currencyNote: "ARS · Boletería del club",
+      savingsNote: "Ahorrás $1.500 comprando anticipada en CREDIMAS",
+      description:
+        "También podés comprar tu entrada directamente en la boletería del club el domingo 13 de diciembre desde la apertura de puertas.",
+      venue: "Club Sportivo Floresta — Av. Colón 471",
+      hours: "Domingo 13 de diciembre · desde las 13:00 hs",
     },
+    freeAccess: [
+      {
+        id: "kids",
+        title: "Niños hasta 10 años",
+        badge: "GRATIS",
+        detail: "Ingresan gratis acompañados por un adulto responsable.",
+      },
+      {
+        id: "cud",
+        title: "Personas con CUD vigente",
+        badge: "GRATIS",
+        detail:
+          "Ingresan gratis presentando su Certificado Único de Discapacidad vigente (el acompañante abona entrada).",
+      },
+    ],
     kidsNotice:
-      "Niños de hasta 10 años ingresan gratis acompañados por un adulto responsable, según las condiciones establecidas por la organización.",
+      "Niños de hasta 10 años ingresan gratis acompañados por un adulto responsable.",
+    cudNotice:
+      "Personas con CUD vigente ingresan gratis presentando su certificado vigente (el acompañante abona entrada).",
     scopeDisclaimer:
-      "La compra se realiza exclusivamente en los canales oficiales indicados por Tokyo Street. Esta web informa y deriva: no procesa pagos ni emite entradas.",
+      "La venta de entradas se realiza únicamente en las 4 sucursales de CREDIMAS (anticipadas a $6.500) y en puerta el día del evento ($8.000). Esta web informa y deriva: no procesa pagos ni emite entradas.",
+  },
+
+  // Sorteos oficiales de entradas en Instagram previos al 13/12
+  giveaways: {
+    eyebrow: "Sorteos oficiales en Instagram",
+    title: "12 entradas en juego antes del 13/12",
+    subtitle:
+      "Participá gratis en los 3 sorteos oficiales junto a nuestras cuentas aliadas en Instagram y vení acompañado a Tokyo Street.",
+    totalTickets: 12,
+    items: [
+      {
+        id: "moogalactico",
+        badge: "Sorteo Express",
+        hostHandle: "@moogalactico",
+        collabHandle: "@tokyostreet.tuc",
+        title: "Moogaláctico × Tokyo Street",
+        prizeHighlight: "2 entradas",
+        prizeDetail: "1 ganador/a · 2 entradas para el festival",
+        drawDateLabel: "Lunes 7 de diciembre",
+        drawShortLabel: "Cierra 7/12",
+        closesIso: "2026-12-07T23:59:59-03:00",
+        instagramUrl: "https://www.instagram.com/moogalactico/",
+        ctaLabel: "Participar en @moogalactico",
+        accent: "cyan",
+        images: [
+          {
+            src: "/promos/sorteo-moogalactico.webp",
+            width: 960,
+            height: 960,
+            label: "Flyer oficial",
+            alt: "Flyer oficial del Sorteo Express de Moogaláctico por 2 entradas para Tokyo Street, cierre lunes 7 de diciembre",
+          },
+        ],
+        steps: [
+          "Dale Me gusta al post oficial del sorteo.",
+          "Seguí a @moogalactico y @tokyostreet.tuc.",
+          "Etiquetá en los comentarios a la persona con la que vas a ir (podés comentar varias veces etiquetando distintos amigos).",
+        ],
+        extraTip:
+          "Extra para sumar chances: compartí la publicación en tus historias y etiquetalos (si tu cuenta es privada, mandá captura por mensaje directo).",
+      },
+      {
+        id: "beruluv",
+        badge: "Sorteo Especial",
+        hostHandle: "@beruluv",
+        collabHandle: "@tokyostreet.tuc",
+        title: "Beruluv × Tokyo Street",
+        prizeHighlight: "6 entradas",
+        prizeDetail: "3 ganadores · 2 entradas para cada uno",
+        drawDateLabel: "Jueves 10 de diciembre",
+        drawShortLabel: "Sortea 10/12",
+        closesIso: "2026-12-10T23:59:59-03:00",
+        instagramUrl: "https://www.instagram.com/beruluv/",
+        ctaLabel: "Participar en @beruluv",
+        accent: "pink",
+        images: [
+          {
+            src: "/promos/sorteo-beruluv-1.webp",
+            width: 768,
+            height: 1024,
+            label: "Portada",
+            alt: "Portada del sorteo oficial de Beruluv y Tokyo Street por 6 entradas (3 ganadores, 2 entradas cada uno)",
+          },
+          {
+            src: "/promos/sorteo-beruluv-2.webp",
+            width: 768,
+            height: 1024,
+            label: "Cómo participar",
+            alt: "Pasos oficiales para participar del sorteo de Beruluv y Tokyo Street el jueves 10 de diciembre",
+          },
+        ],
+        steps: [
+          "Seguí a @beruluv y @tokyostreet.tuc.",
+          "Compartí la publicación del sorteo en tus historias.",
+          "Comentá etiquetando a 1 amigo/a con quien irías al evento.",
+        ],
+        extraTip: null,
+      },
+      {
+        id: "credimas",
+        badge: "Súper Sorteo",
+        hostHandle: "@tarjetacredimas",
+        collabHandle: "Tokyo Street",
+        title: "Tarjeta Credimas × Tokyo Street",
+        prizeHighlight: "4 entradas",
+        prizeDetail: "2 pares de entradas (para vos y un acompañante)",
+        drawDateLabel: "Viernes 11 de diciembre",
+        drawShortLabel: "Sortea 11/12",
+        closesIso: "2026-12-11T23:59:59-03:00",
+        instagramUrl: "https://www.instagram.com/tarjetacredimas/",
+        ctaLabel: "Participar en @tarjetacredimas",
+        accent: "cyan",
+        images: [
+          {
+            src: "/promos/sorteo-credimas.webp",
+            width: 819,
+            height: 1024,
+            label: "Flyer oficial",
+            alt: "Flyer oficial del Súper Sorteo de Tarjeta Credimas por 2 pares de entradas para Tokyo Street el 11 de diciembre",
+          },
+        ],
+        steps: [
+          "Seguí a @tarjetacredimas en Instagram.",
+          "Mencioná en los comentarios a la persona con la que irías.",
+          "Compartí la publicación en tus historias y etiquetá a @tarjetacredimas.",
+        ],
+        extraTip: null,
+      },
+    ],
   },
 
   /**
@@ -344,7 +463,7 @@ export const EVENT_CONFIG = {
     sahraLuna: {
       id: "sahraLuna",
       label: "Sahra Luna",
-      role: "Organización · Entradas, K-Pop & Dibujo",
+      role: "Organización · Concursos K-Pop, Dibujo & Stands",
       phone: "5493813332116",
       displayPhone: "(381) 333-2116",
     },
@@ -819,17 +938,180 @@ export const EVENT_CONFIG = {
     liveCta: "Abrir mi Pasaporte",
   },
 
-  // F-06: Cronograma del escenario (vacío hasta confirmación oficial -> estado vacío elegante)
+  // F-06: Cronograma oficial confirmado (13:00 a 21:00 hs — 13 bloques)
   schedule: {
-    eyebrow: "Horarios y ubicación",
+    eyebrow: "Horarios y sede",
     title: "Planificá tu domingo en Tokyo Street",
     subtitle:
-      "Toda la jornada transcurre de 13:00 a 21:00 hs en el Club Sportivo Floresta.",
-    emptyTitle: "Estamos armando el cronograma definitivo",
+      "Jornada completa de 13:00 a 21:00 hs en el Club Sportivo Floresta (Av. Colón 471) con shows en vivo, jurados, concursos y premios.",
+    bonusNote:
+      "Además, durante todo el evento habrá sorteos y regalitos para los asistentes.",
+    flyer: {
+      src: "/promos/cronograma-oficial.webp",
+      width: 1024,
+      height: 1024,
+      alt: "Cronograma oficial completo de Tokyo Street 3.ª Edición, domingo 13 de diciembre de 13:00 a 21:00 hs en Club Sportivo Floresta",
+    },
+    emptyTitle: "Cronograma en actualización",
     emptyDescription:
-      "Los horarios exactos de shows, bloques de K-Pop y concursos se publicarán acá apenas sean confirmados por la organización.",
-    // Cuando la organización confirme horarios, cargar bloques con { time, title, category, stageNote }
-    blocks: [],
+      "Los horarios exactos de shows, bloques de K-Pop y concursos figuran aquí actualizados por la organización.",
+    blocks: [
+      {
+        id: "apertura",
+        time: "13:00 hs",
+        startIso: "2026-12-13T13:00:00-03:00",
+        endIso: "2026-12-13T14:00:00-03:00",
+        title: "Apertura de puertas y bienvenida",
+        category: "general",
+        categoryLabel: "Apertura",
+        stageNote:
+          "Ingreso al predio, habilitación de +70 stands, zona de fotos, gastronomía y Pasaporte QR de 15 sellos.",
+        featured: false,
+      },
+      {
+        id: "ark",
+        time: "14:00 hs",
+        startIso: "2026-12-13T14:00:00-03:00",
+        endIso: "2026-12-13T15:00:00-03:00",
+        title: "Presentación de ARK (Visual Kei)",
+        category: "show",
+        categoryLabel: "Show en vivo",
+        stageNote:
+          "Invitado especial en escenario: J-Rock, Visual Kei y música de videojuegos.",
+        featured: true,
+      },
+      {
+        id: "quantum",
+        time: "15:00 hs",
+        startIso: "2026-12-13T15:00:00-03:00",
+        endIso: "2026-12-13T16:00:00-03:00",
+        title: "QUANTUM (Jurado K-Pop)",
+        category: "show",
+        categoryLabel: "Show & Jurado",
+        stageNote:
+          "Presentación coreográfica en vivo del trío Jurado K-Pop (Ivy, Sabb y Lucy).",
+        featured: true,
+      },
+      {
+        id: "kpop-solista",
+        time: "16:00 hs",
+        startIso: "2026-12-13T16:00:00-03:00",
+        endIso: "2026-12-13T16:30:00-03:00",
+        title: "Concurso K-Pop Solista",
+        category: "concurso",
+        categoryLabel: "Concurso",
+        stageNote:
+          "Competencia individual de Dance Cover evaluada por Quantum en escenario principal.",
+        featured: false,
+      },
+      {
+        id: "kpop-grupal",
+        time: "16:30 hs",
+        startIso: "2026-12-13T16:30:00-03:00",
+        endIso: "2026-12-13T17:00:00-03:00",
+        title: "Concurso K-Pop Grupal",
+        category: "concurso",
+        categoryLabel: "Concurso",
+        stageNote:
+          "Competencia grupal de K-Pop con premios en efectivo de hasta $200.000.",
+        featured: false,
+      },
+      {
+        id: "micky-san",
+        time: "17:00 hs",
+        startIso: "2026-12-13T17:00:00-03:00",
+        endIso: "2026-12-13T17:30:00-03:00",
+        title: "Presentación MICKY-SAN (Jurado Canto)",
+        category: "show",
+        categoryLabel: "Show & Jurado",
+        stageNote: "Presentación musical en vivo a cargo del Jurado de Canto.",
+        featured: false,
+      },
+      {
+        id: "pola",
+        time: "17:30 hs",
+        startIso: "2026-12-13T17:30:00-03:00",
+        endIso: "2026-12-13T18:00:00-03:00",
+        title: "Presentación POLA (Jurado Canto)",
+        category: "show",
+        categoryLabel: "Show & Jurado",
+        stageNote:
+          "Show vocal en vivo en la antesala de la competencia de canto.",
+        featured: false,
+      },
+      {
+        id: "concurso-canto",
+        time: "18:00 hs",
+        startIso: "2026-12-13T18:00:00-03:00",
+        endIso: "2026-12-13T19:00:00-03:00",
+        title: "Concurso de Canto",
+        category: "concurso",
+        categoryLabel: "Concurso",
+        stageNote:
+          "Interpretaciones en vivo de openings, endings y repertorio asiático.",
+        featured: false,
+      },
+      {
+        id: "pasarela-cosplay",
+        time: "19:00 hs",
+        startIso: "2026-12-13T19:00:00-03:00",
+        endIso: "2026-12-13T19:30:00-03:00",
+        title: "Pasarela Cosplay",
+        category: "concurso",
+        categoryLabel: "Cosplay",
+        stageNote:
+          "Desfile abierto para lucir trajes, caracterización y utilería sobre el escenario.",
+        featured: false,
+      },
+      {
+        id: "concurso-cosplay",
+        time: "19:30 hs",
+        startIso: "2026-12-13T19:30:00-03:00",
+        endIso: "2026-12-13T20:00:00-03:00",
+        title: "Concurso de Cosplay (Jurado Cosplay)",
+        category: "concurso",
+        categoryLabel: "Concurso",
+        stageNote:
+          "Competencia general evaluada por el Jurado Cosplay (Jony Cosplay y Robin).",
+        featured: true,
+      },
+      {
+        id: "show-vocaloid",
+        time: "20:00 hs",
+        startIso: "2026-12-13T20:00:00-03:00",
+        endIso: "2026-12-13T20:40:00-03:00",
+        title: "Show Vocaloid",
+        category: "show",
+        categoryLabel: "Show Principal",
+        stageNote:
+          "Bloque musical audiovisual especial dedicado al universo Vocaloid.",
+        featured: true,
+      },
+      {
+        id: "anuncio-ganadores",
+        time: "20:40 hs",
+        startIso: "2026-12-13T20:40:00-03:00",
+        endIso: "2026-12-13T21:00:00-03:00",
+        title: "Anuncio de ganadores",
+        category: "cierre",
+        categoryLabel: "Premiación",
+        stageNote:
+          "Entrega oficial de premios de todos los concursos de la 3.ª edición ($800.000+ en premios).",
+        featured: true,
+      },
+      {
+        id: "regalos-despedida",
+        time: "21:00 hs",
+        startIso: "2026-12-13T21:00:00-03:00",
+        endIso: "2026-12-13T21:15:00-03:00",
+        title: "Regalos y despedida",
+        category: "cierre",
+        categoryLabel: "Cierre",
+        stageNote:
+          "Últimos sorteos, regalitos para el público y despedida oficial de Tokyo Street.",
+        featured: false,
+      },
+    ],
   },
 
   // F-02 / E2-3: Galería "Recuerdos 2.ª edición"
@@ -907,13 +1189,19 @@ export const EVENT_CONFIG = {
         id: "entradas-compra",
         question: "¿Cómo compro mi entrada y cuánto cuesta?",
         answer:
-          "La 2.ª preventa tiene un valor oficial de $6.500 ARS. Podés comprar tu entrada física en cualquiera de las 4 sucursales de CREDIMAS (San Martín 880 SMT, Av. San Martín 141 Banda del Río Salí, Av. Aconquija 2047 Yerba Buena y San Martín 160 Tafí Viejo) con 3 cuotas sin interés con Tarjeta Credimas; en Akarumi Yume Manga Café (Muñecas 569); o de forma online por WhatsApp con Sahra Luna (+54 9 381 333-2116).",
+          "Las entradas anticipadas tienen un valor de preventa de $6.500 ARS y se venden únicamente en las 4 sucursales de CREDIMAS (San Martín 880 SMT, Av. San Martín 141 Banda del Río Salí, Av. Aconquija 2047 Yerba Buena y San Martín 160 Tafí Viejo), abonando en efectivo o en 3 cuotas sin interés con Tarjeta Credimas. El domingo 13 de diciembre también habrá entradas en puerta a $8.000 ARS en Club Sportivo Floresta.",
       },
       {
         id: "menores-gratis",
-        question: "¿Los niños pagan entrada?",
+        question: "¿Quiénes ingresan gratis? (Niños y CUD vigente)",
         answer:
-          "¡No! Los niños de hasta 10 años ingresan totalmente GRATIS acompañados por un adulto responsable.",
+          "Los niños de hasta 10 años ingresan gratis acompañados por un adulto responsable. Además, las personas con CUD (Certificado Único de Discapacidad) vigente ingresan gratis presentando su certificado; en ese caso el acompañante abona su entrada.",
+      },
+      {
+        id: "cronograma-horarios",
+        question: "¿Cuál es el cronograma oficial de shows y concursos?",
+        answer:
+          "Las puertas abren a las 13:00 hs. A las 14:00 hs se presenta ARK (Visual Kei), a las 15:00 hs Quantum (Jurado K-Pop), desde las 16:00 hs Concursos de K-Pop Solista y Grupal, a las 17:00 y 17:30 hs Micky-San y Pola, 18:00 hs Concurso de Canto, 19:00 hs Pasarela Cosplay, 19:30 hs Concurso de Cosplay, 20:00 hs Show Vocaloid, 20:40 hs Anuncio de ganadores y 21:00 hs Regalos y despedida. Durante toda la tarde habrá sorteos y regalitos.",
       },
       {
         id: "concursos-confirmacion",
