@@ -66,7 +66,7 @@ describe("Auditoría Integral de Producción — SEO, Rapidez, Activos, Limpieza
       expect(html).not.toContain("tokyostreet.com.ar");
     });
 
-    it("contiene JSON-LD Schema.org Festival válido y parseable", () => {
+    it("contiene JSON-LD Schema.org Festival válido y parseable con ofertas vigentes", () => {
       const ldMatch = html.match(
         /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
       );
@@ -75,13 +75,15 @@ describe("Auditoría Integral de Producción — SEO, Rapidez, Activos, Limpieza
       expect(jsonLd["@type"]).toBe("Festival");
       expect(jsonLd.startDate).toBe("2026-12-13T13:00:00-03:00");
       expect(jsonLd.location.name).toBe("Club Sportivo Floresta");
-      expect(jsonLd.offers.price).toBe("6500");
-      expect(jsonLd.offers.url).toBe(
+      expect(Array.isArray(jsonLd.offers)).toBe(true);
+      expect(jsonLd.offers.map((o) => o.price)).toEqual(["6500", "8000", "0"]);
+      expect(jsonLd.offers[0].url).toBe(
         "https://tokyo-street-3va.vercel.app/#entradas",
       );
       expect(jsonLd.image[0]).toBe(
         "https://tokyo-street-3va.vercel.app/og-tokyo-street.jpg",
       );
+      expect(html).not.toMatch(/akarumi/i);
     });
 
     it("robots.txt, sitemap.xml y site.webmanifest están alineados a producción y bloquean rutas privadas", () => {
@@ -166,6 +168,24 @@ describe("Auditoría Integral de Producción — SEO, Rapidez, Activos, Limpieza
         const kb = fs.statSync(abs).size / 1024;
         expect(kb, `${photo.src} supera 150 KB`).toBeLessThanOrEqual(150);
       }
+
+      expect(EVENT_CONFIG.schedule.blocks).toHaveLength(13);
+      expect(EVENT_CONFIG.giveaways.items).toHaveLength(3);
+
+      const promoFiles = [
+        EVENT_CONFIG.schedule.flyer.src,
+        ...EVENT_CONFIG.giveaways.items.flatMap((g) =>
+          g.images.map((img) => img.src),
+        ),
+      ];
+      expect(promoFiles).toHaveLength(5);
+      for (const rel of promoFiles) {
+        const abs = path.join(PUBLIC_ROOT, rel.replace(/^\//, ""));
+        expect(fs.existsSync(abs), `Falta flyer promo: ${rel}`).toBe(true);
+        expect(rel.endsWith(".webp")).toBe(true);
+        const kb = fs.statSync(abs).size / 1024;
+        expect(kb, `${rel} supera 200 KB`).toBeLessThanOrEqual(200);
+      }
     });
 
     it("vercel.json incluye rewrites SPA sin conflicto cleanUrls, caché inmutable, HSTS y X-Robots-Tag solo en rutas privadas", () => {
@@ -237,11 +257,17 @@ describe("Auditoría Integral de Producción — SEO, Rapidez, Activos, Limpieza
         (n) => n["@type"] === "Festival",
       );
       expect(festivalNode.performer).toHaveLength(10);
-      expect(festivalNode.offers).toHaveLength(2);
+      expect(festivalNode.offers).toHaveLength(3);
+      expect(festivalNode.offers.map((o) => o.price)).toEqual([
+        "6500",
+        "8000",
+        "0",
+      ]);
+      expect(festivalNode.subEvent).toHaveLength(13);
       expect(festivalNode.location.geo["@type"]).toBe("GeoCoordinates");
 
       const faqNode = graphObj["@graph"].find((n) => n["@type"] === "FAQPage");
-      expect(faqNode.mainEntity.length).toBeGreaterThanOrEqual(8);
+      expect(faqNode.mainEntity.length).toBeGreaterThanOrEqual(9);
 
       const distSitemap = fs.readFileSync(
         path.join(distRoot, "sitemap.xml"),
@@ -251,12 +277,22 @@ describe("Auditoría Integral de Producción — SEO, Rapidez, Activos, Limpieza
         'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"',
       );
       expect(distSitemap).toContain("jurado-dibujo-martin.webp");
+      expect(distSitemap).toContain("cronograma-oficial.webp");
+      expect(distSitemap).toContain("sorteo-beruluv-1.webp");
 
       const distLlms = fs.readFileSync(path.join(distRoot, "llms.txt"), "utf8");
       expect(distLlms).toContain("Tokyo Street");
       expect(distLlms).toContain("Martín Cancino");
       expect(distLlms).not.toContain("undefined");
+      expect(distLlms).not.toMatch(/akarumi/i);
       expect(distLlms).toContain("$150.000");
+      expect(distLlms).toContain("$6.500");
+      expect(distLlms).toContain("$8.000");
+      expect(distLlms).toContain("CUD");
+      expect(distLlms).toContain("Show Vocaloid");
+      expect(distLlms).toContain("@beruluv");
+      expect(distLlms).toContain("@moogalactico");
+      expect(distLlms).toContain("@tarjetacredimas");
 
       for (const route of [
         { file: "pasaporte.html", path: "/pasaporte", mustInclude: "HowTo" },
@@ -319,6 +355,25 @@ describe("Auditoría Integral de Producción — SEO, Rapidez, Activos, Limpieza
             content,
           ),
           `Secreto de servidor detectado en ${path.relative(FRONTEND_ROOT, file)}`,
+        ).toBe(false);
+      }
+    });
+
+    it("no existen referencias residuales a Akarumi Yume ni venta de entradas virtuales", () => {
+      const filesToAudit = [
+        ...walkFiles(SRC_ROOT).filter(
+          (f) => !f.includes(`${path.sep}__tests__${path.sep}`),
+        ),
+        path.join(FRONTEND_ROOT, "index.html"),
+        path.join(FRONTEND_ROOT, "scripts/viteSeoPlugin.js"),
+        path.join(FRONTEND_ROOT, "README.md"),
+      ];
+
+      for (const file of filesToAudit) {
+        const content = fs.readFileSync(file, "utf8");
+        expect(
+          /akarumi|tickets\.online|tickets\.physical/i.test(content),
+          `Referencia obsoleta detectada en ${path.relative(FRONTEND_ROOT, file)}`,
         ).toBe(false);
       }
     });

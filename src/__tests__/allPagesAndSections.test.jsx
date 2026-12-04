@@ -43,16 +43,18 @@ describe("Verificación Sección por Sección y Página por Página (Landing + L
       </MemoryRouter>,
     );
 
-    // Verifica TODOS los IDs de anclaje que usa TopNavbar + useActiveSection
+    // Verifica TODOS los IDs de anclaje que usa TopNavbar + useActiveSection + sub-anclajes
     for (const id of [
       "inicio",
       "atractivos",
       "entradas",
+      "sorteos",
       "invitados",
       "concursos",
       "stands",
       "pasaporte",
       "ubicacion",
+      "cronograma",
       "faq",
     ]) {
       expect(
@@ -61,9 +63,15 @@ describe("Verificación Sección por Sección y Página por Página (Landing + L
       ).not.toBeNull();
     }
 
-    // Datos clave de negocio presentes en la Landing
+    // Datos clave de negocio presentes en la Landing (y 0 referencias a Akarumi)
     expect(screen.getAllByText(/\$6\.500/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/\$8\.000/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/CREDIMAS/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/CUD vigente/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/@moogalactico/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/@beruluv/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/@tarjetacredimas/i).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Akarumi/i)).toBeNull();
     expect(
       screen.getAllByText(/Club Sportivo Floresta/i).length,
     ).toBeGreaterThan(0);
@@ -110,6 +118,35 @@ describe("Verificación Sección por Sección y Página por Página (Landing + L
     expect(screen.getByText(/Pasarela Cosplay/i)).toBeInTheDocument();
     expect(screen.getByText(/Concurso de Canto/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Cupos agotados/i).length).toBeGreaterThan(0);
+  });
+
+  it("ScheduleLocationSection abre en Cronograma oficial (13 bloques), filtra actividades y alterna a Cómo llegar", async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <ScheduleLocationSection />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByText(/Apertura de puertas y bienvenida/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Presentación de ARK \(Visual Kei\)/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Show Vocaloid/i)).toBeInTheDocument();
+    expect(screen.getByText(/Regalos y despedida/i)).toBeInTheDocument();
+
+    // Filtrar solo concursos (5 actividades)
+    await user.click(screen.getByRole("button", { name: /Concursos/i }));
+    expect(screen.getByText(/Concurso K-Pop Solista/i)).toBeInTheDocument();
+    expect(screen.getByText(/Pasarela Cosplay/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Show Vocaloid/i)).toBeNull();
+
+    // Alternar a la pestaña Cómo llegar
+    await user.click(screen.getByRole("tab", { name: /Cómo llegar/i }));
+    expect(await screen.findByText(/Cómo llegar al club/i)).toBeInTheDocument();
+    expect(screen.getByText(/Línea 3/i)).toBeInTheDocument();
   });
 
   it("LegalPage renderiza /privacidad y /bases con metadatos canónicos y cláusulas completas", () => {
