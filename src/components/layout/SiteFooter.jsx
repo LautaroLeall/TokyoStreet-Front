@@ -106,6 +106,15 @@ export function SiteFooter() {
                 </li>
                 <li>
                   <Link
+                    to="/#sorteos"
+                    onClick={(e) => handleSectionLink(e, "#sorteos")}
+                    className="whitespace-nowrap transition hover:text-white"
+                  >
+                    Sorteos
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     to="/#invitados"
                     onClick={(e) => handleSectionLink(e, "#invitados")}
                     className="whitespace-nowrap transition hover:text-white"
@@ -139,6 +148,15 @@ export function SiteFooter() {
                 Información
               </p>
               <ul className="mt-3.5 space-y-2.5 text-sm text-lilac-300">
+                <li>
+                  <Link
+                    to="/#cronograma"
+                    onClick={(e) => handleSectionLink(e, "#cronograma")}
+                    className="whitespace-nowrap transition hover:text-white"
+                  >
+                    Cronograma oficial
+                  </Link>
+                </li>
                 <li>
                   <Link
                     to="/pasaporte"
@@ -179,7 +197,7 @@ export function SiteFooter() {
 
         {/* Franja inferior limpia y discreta (con margen derecho en sm+ para no chocar con el botón flotante ↑) */}
         <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-lilac-400 sm:flex-row sm:items-center sm:justify-between sm:pr-14">
-          <p className="whitespace-nowrap">
+          <p className="text-balance sm:whitespace-nowrap">
             © 2026 {credits.organizationName} · {brand.edition}
           </p>
 
