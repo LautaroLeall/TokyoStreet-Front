@@ -56,9 +56,15 @@ export default function CyberTokyo3DCanvas({
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
+    const isCompactViewport = width < 768;
+    const isFinePointer = window.matchMedia?.(
+      "(hover: hover) and (pointer: fine)",
+    ).matches;
     const initialHero = variantRef.current === "hero";
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, isCompactViewport ? 1.25 : 1.5),
+    );
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
@@ -117,8 +123,8 @@ export default function CyberTokyo3DCanvas({
 
     scene.add(coreGroup);
 
-    // 3. Partículas neón flotantes en profundidad 3D
-    const particleCount = 125;
+    // 3. Partículas neón flotantes en profundidad 3D (livianas en móviles/tablets)
+    const particleCount = isCompactViewport ? 64 : 115;
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
     const speeds = new Float32Array(particleCount);
@@ -157,12 +163,23 @@ export default function CyberTokyo3DCanvas({
     const particleSystem = new Points(particlesGeo, particlesMat);
     scene.add(particleSystem);
 
-    // Paralaje suave con el puntero + propulsión 3D al hacer scroll
+    // Paralaje suave con el puntero + propulsión 3D al hacer scroll (sin leer scrollHeight en cada frame)
     let targetMouseX = 0;
     let targetMouseY = 0;
     let lastScrollY = window.scrollY || 0;
     let scrollVelocity = 0;
     let smoothScrollRatio = 0;
+    let cachedDocMax = Math.max(
+      1,
+      document.documentElement.scrollHeight - window.innerHeight,
+    );
+
+    const refreshDocMax = () => {
+      cachedDocMax = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+    };
 
     const handlePointerMove = (e) => {
       targetMouseX = (e.clientX / window.innerWidth - 0.5) * 0.95;
@@ -173,16 +190,18 @@ export default function CyberTokyo3DCanvas({
       const currentY = window.scrollY || 0;
       const delta = currentY - lastScrollY;
       scrollVelocity = Math.max(
-        -2.4,
-        Math.min(2.4, scrollVelocity + delta * 0.0045),
+        -1.8,
+        Math.min(1.8, scrollVelocity + delta * 0.0035),
       );
       lastScrollY = currentY;
     };
 
     if (!reducedMotion) {
-      window.addEventListener("pointermove", handlePointerMove, {
-        passive: true,
-      });
+      if (isFinePointer) {
+        window.addEventListener("pointermove", handlePointerMove, {
+          passive: true,
+        });
+      }
       window.addEventListener("scroll", handleScroll, { passive: true });
     }
 
@@ -202,10 +221,13 @@ export default function CyberTokyo3DCanvas({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      refreshDocMax();
     };
 
     const ro = new ResizeObserver(handleResize);
     ro.observe(container);
+    const bodyRo = new ResizeObserver(refreshDocMax);
+    bodyRo.observe(document.body);
 
     let rafId = 0;
     const renderFrame = () => {
@@ -226,13 +248,12 @@ export default function CyberTokyo3DCanvas({
         crystalMat.opacity +=
           ((isHeroMode ? 0.38 : 0.24) - crystalMat.opacity) * 0.06;
 
-        const docMax = Math.max(
+        const targetRatio = Math.min(
           1,
-          document.documentElement.scrollHeight - window.innerHeight,
+          Math.max(0, lastScrollY / cachedDocMax),
         );
-        const targetRatio = (window.scrollY || 0) / docMax;
         smoothScrollRatio += (targetRatio - smoothScrollRatio) * 0.06;
-        scrollVelocity *= 0.91;
+        scrollVelocity *= 0.9;
 
         const warpBoost = Math.abs(scrollVelocity) * 0.14;
 
@@ -295,6 +316,7 @@ export default function CyberTokyo3DCanvas({
       window.removeEventListener("scroll", handleScroll);
       io.disconnect();
       ro.disconnect();
+      bodyRo.disconnect();
       ringPinkGeo.dispose();
       ringPinkMat.dispose();
       ringCyanGeo.dispose();

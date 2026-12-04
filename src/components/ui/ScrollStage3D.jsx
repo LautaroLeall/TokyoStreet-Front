@@ -3,15 +3,17 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from "framer-motion";
 
 /**
- * Escenario 3D de empuje entre secciones al hacer scroll:
- * - Al entrar desde abajo: emerge desde profundidad 3D (rotateX + scale + y) empujando la escena anterior
- * - En zona central de lectura (18% a 82%): plano 100% nítido y estable para interactuar cómodamente
- * - Al salir por arriba: retrocede en profundidad 3D y se desvanece mientras la siguiente sección empuja
+ * Escenario de sección con coreografía real vinculada al scroll (entrada y salida suaves)
+ *
+ * - Entrada anclada al borde superior: ["start end", "start 68%"] (independiente de la altura de la sección)
+ * - Zona central de lectura: 100% firme (opacity: 1, scale: 1, y: 0) aunque la sección mida 3.500px
+ * - Salida anclada al borde inferior: ["end 28%", "end start"] (solo cuando el final ya sale por arriba)
+ * - Haz láser neón que se traza en vivo 1:1 con el scroll + punta luminosa
+ * - preserveSticky={true} evita transform en el ancestro cuando un hijo usa position: sticky
  */
 export function ScrollPushSection({
   id,
@@ -19,56 +21,100 @@ export function ScrollPushSection({
   children,
   className = "",
   accent = "cyan", // 'cyan' | 'pink'
+  preserveSticky = false,
 }) {
   const sectionRef = useRef(null);
   const prefersReduced = useReducedMotion();
 
-  const { scrollYProgress } = useScroll({
+  const { scrollYProgress: enterProgress } = useScroll({
     target: sectionRef,
-    offset: ["start end", "end start"],
+    offset: ["start end", "start 68%"],
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 170,
-    damping: 28,
-    mass: 0.35,
+  const { scrollYProgress: exitProgress } = useScroll({
+    target: sectionRef,
+    offset: ["end 28%", "end start"],
   });
 
-  const y = useTransform(smoothProgress, [0, 0.19, 0.81, 1], [84, 0, 0, -68]);
-  const scale = useTransform(
-    smoothProgress,
-    [0, 0.19, 0.81, 1],
-    [0.92, 1, 1, 0.925],
+  const { scrollYProgress: beamProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "start 42%"],
+  });
+
+  const y = useTransform(
+    [enterProgress, exitProgress],
+    ([en, ex]) => (1 - en) * 44 - ex * 26,
   );
-  const rotateX = useTransform(
-    smoothProgress,
-    [0, 0.19, 0.81, 1],
-    [11, 0, 0, -10],
+  const scale = useTransform([enterProgress, exitProgress], ([en, ex]) => {
+    const enterScale = 0.965 + en * 0.035;
+    const exitScale = 1 - ex * 0.035;
+    return enterScale * exitScale;
+  });
+  const opacity = useTransform([enterProgress, exitProgress], ([en, ex]) => {
+    const enterOpacity = 0.28 + en * 0.72;
+    const exitOpacity = 1 - ex * 0.62;
+    return Math.min(enterOpacity, exitOpacity);
+  });
+
+  const beamScaleX = useTransform(beamProgress, [0, 1], [0.04, 1]);
+  const beamOpacity = useTransform([beamProgress, exitProgress], ([bp, ex]) =>
+    Math.min(0.2 + bp * 0.8, 1 - ex * 0.75),
   );
-  const opacity = useTransform(
-    smoothProgress,
-    [0, 0.15, 0.85, 1],
-    [0, 1, 1, 0.08],
-  );
-  const beamScaleX = useTransform(
-    smoothProgress,
-    [0.02, 0.24, 0.82, 1],
-    [0.08, 1, 1, 0.2],
-  );
-  const beamOpacity = useTransform(
-    smoothProgress,
-    [0.02, 0.2, 0.85, 1],
-    [0, 0.9, 0.65, 0],
-  );
+  const tipX = useTransform(beamProgress, [0, 1], ["4%", "100%"]);
+
+  const isPink = accent === "pink";
+  const beamGradient = isPink
+    ? "bg-gradient-to-r from-pink-500 via-cyan-300/80 to-transparent shadow-glow-pink-sm"
+    : "bg-gradient-to-r from-cyan-300 via-pink-500/80 to-transparent shadow-glow-cyan-sm";
 
   if (prefersReduced) {
     return (
       <section
         id={id}
         aria-label={ariaLabel}
-        className={`relative scroll-mt-16 ${className}`}
+        className={`relative scroll-mt-16 py-10 sm:py-14 lg:py-16 ${className}`}
       >
+        <div
+          className="pointer-events-none mx-auto mb-6 max-w-6xl px-4 sm:mb-8 sm:px-6"
+          aria-hidden="true"
+        >
+          <div className={`h-[1px] w-full opacity-80 ${beamGradient}`} />
+        </div>
         {children}
+      </section>
+    );
+  }
+
+  const laserBeamHeader = (
+    <div
+      className="pointer-events-none mx-auto mb-6 max-w-6xl px-4 sm:mb-8 sm:px-6"
+      aria-hidden="true"
+    >
+      <div className="relative h-[2px] w-full overflow-hidden">
+        <motion.div
+          style={{ scaleX: beamScaleX, opacity: beamOpacity }}
+          className={`h-[1px] w-full origin-left ${beamGradient}`}
+        />
+        <motion.span
+          style={{ left: tipX, opacity: beamOpacity }}
+          className={`absolute top-1/2 h-1.5 w-8 -translate-x-full -translate-y-1/2 rounded-full blur-[2px] ${
+            isPink ? "bg-pink-400" : "bg-cyan-300"
+          }`}
+        />
+      </div>
+    </div>
+  );
+
+  if (preserveSticky) {
+    return (
+      <section
+        ref={sectionRef}
+        id={id}
+        aria-label={ariaLabel}
+        className={`relative scroll-mt-16 py-10 sm:py-14 lg:py-16 ${className}`}
+      >
+        {laserBeamHeader}
+        <motion.div style={{ opacity }}>{children}</motion.div>
       </section>
     );
   }
@@ -78,33 +124,10 @@ export function ScrollPushSection({
       ref={sectionRef}
       id={id}
       aria-label={ariaLabel}
-      className={`perspective-stage relative scroll-mt-16 ${className}`}
+      className={`relative scroll-mt-16 py-10 sm:py-14 lg:py-16 ${className}`}
     >
-      <motion.div
-        style={{
-          y,
-          scale,
-          rotateX,
-          opacity,
-          transformPerspective: 1200,
-        }}
-        className="will-change-transform"
-      >
-        {/* Línea láser de horizonte elevada con aire limpio sobre el encabezado (01 //, 02 //, etc.) */}
-        <div
-          className="pointer-events-none mx-auto mb-3.5 max-w-6xl -translate-y-[2px] px-4 sm:mb-4 sm:px-6"
-          aria-hidden="true"
-        >
-          <motion.div
-            style={{ scaleX: beamScaleX, opacity: beamOpacity }}
-            className={`h-[1px] w-full origin-left ${
-              accent === "pink"
-                ? "bg-gradient-to-r from-pink-500 via-cyan-300/70 to-transparent shadow-glow-pink-sm"
-                : "bg-gradient-to-r from-cyan-300 via-pink-500/70 to-transparent shadow-glow-cyan-sm"
-            }`}
-          />
-        </div>
-
+      <motion.div style={{ y, scale, opacity, transformOrigin: "center top" }}>
+        {laserBeamHeader}
         {children}
       </motion.div>
     </section>
@@ -112,8 +135,9 @@ export function ScrollPushSection({
 }
 
 /**
- * Retroceso 3D del Hero al comenzar a scrollear hacia abajo,
- * generando el efecto de que la primera sección lo empuja y desplaza en el espacio.
+ * Retroceso cinematográfico del Hero al scrollear hacia abajo:
+ * - Meseta segura de 0% a 35%: 100% firme e interactivo en móviles y notebooks chicas
+ * - De 35% a 100%: retroceso suave en profundidad sin deformar botones ni dejar huecos bruscos
  */
 export function HeroScrollPushWrapper({ children, className = "" }) {
   const heroRef = useRef(null);
@@ -124,32 +148,23 @@ export function HeroScrollPushWrapper({ children, className = "" }) {
     offset: ["start start", "end start"],
   });
 
-  const smooth = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
-    mass: 0.3,
-  });
-  const scale = useTransform(smooth, [0, 1], [1, 0.89]);
-  const rotateX = useTransform(smooth, [0, 1], [0, -12]);
-  const y = useTransform(smooth, [0, 1], [0, -76]);
-  const opacity = useTransform(smooth, [0, 0.88, 1], [1, 0.32, 0.08]);
+  const scale = useTransform(scrollYProgress, [0, 0.35, 1], [1, 1, 0.94]);
+  const y = useTransform(scrollYProgress, [0, 0.35, 1], [0, 0, -34]);
+  const opacity = useTransform(scrollYProgress, [0, 0.35, 1], [1, 1, 0.35]);
 
   if (prefersReduced) {
-    return <div className={className}>{children}</div>;
+    return (
+      <div className={`flex flex-col justify-between ${className}`}>
+        {children}
+      </div>
+    );
   }
 
   return (
-    <div ref={heroRef} className={`perspective-stage ${className}`}>
+    <div ref={heroRef} className={className}>
       <motion.div
-        style={{
-          scale,
-          rotateX,
-          y,
-          opacity,
-          transformOrigin: "center top",
-          transformPerspective: 1200,
-        }}
-        className="flex min-h-[inherit] flex-col justify-between will-change-transform"
+        style={{ scale, y, opacity, transformOrigin: "center top" }}
+        className="flex min-h-[inherit] flex-col justify-between"
       >
         {children}
       </motion.div>
@@ -158,8 +173,8 @@ export function HeroScrollPushWrapper({ children, className = "" }) {
 }
 
 /**
- * Franja tipográfica con contorno neón vinculada al scroll (mismo diseño original,
- * letras más chicas para leer toda la frase y desaparición gradual al hacer scroll).
+ * Franja tipográfica cinética con contorno neón vinculada 1:1 al scroll:
+ * desplazamiento horizontal fluido por GPU + respiración sutil de opacidad sin cortes.
  */
 export function ScrollKineticRibbon({
   text = "TOKYO STREET · 第参回 · SAN MIGUEL DE TUCUMÁN · 13 DIC",
@@ -174,33 +189,26 @@ export function ScrollKineticRibbon({
     offset: ["start end", "end start"],
   });
 
-  const smooth = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 28,
-    mass: 0.3,
-  });
-
   const x = useTransform(
-    smooth,
+    scrollYProgress,
     [0, 1],
-    direction === "left" ? ["6%", "-18%"] : ["-18%", "6%"],
+    direction === "left" ? ["4%", "-16%"] : ["-16%", "4%"],
   );
-
   const opacity = useTransform(
-    smooth,
-    [0.05, 0.28, 0.48, 0.82],
-    [0, 0.68, 0.58, 0],
+    scrollYProgress,
+    [0, 0.25, 0.75, 1],
+    [0.2, 0.65, 0.65, 0.2],
   );
 
   return (
     <div
       ref={ribbonRef}
       aria-hidden="true"
-      className="pointer-events-none select-none overflow-hidden py-3 sm:py-5"
+      className="pointer-events-none select-none overflow-hidden py-2 sm:py-3"
     >
       <motion.div
         style={prefersReduced ? undefined : { x, opacity }}
-        className={`whitespace-nowrap font-display text-[clamp(1.1rem,2.2vw,1.95rem)] uppercase leading-none tracking-wider will-change-transform ${
+        className={`whitespace-nowrap font-display text-[clamp(1.05rem,2.1vw,1.85rem)] uppercase leading-none tracking-wider ${
           prefersReduced ? "opacity-50 " : ""
         }${stroke === "pink" ? "text-stroke-pink" : "text-stroke-cyan"}`}
       >

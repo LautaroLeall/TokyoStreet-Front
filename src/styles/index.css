@@ -17,7 +17,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   background-color: #0c0030;
   color: #ffffff;
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -179,56 +178,58 @@ textarea {
   transform: translateZ(36px);
 }
 
-/* Barrido láser sobre botones y pases holográficos */
-.btn-laser-sheen {
-  position: relative;
-  overflow: hidden;
-}
+/* Barrido láser sobre botones y pases holográficos (en @layer components para no pisar fixed/absolute de Tailwind) */
+@layer components {
+  .btn-laser-sheen {
+    position: relative;
+    overflow: hidden;
+  }
 
-.btn-laser-sheen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 55%;
-  transform: translateX(-180%) skewX(-22deg);
-  background: linear-gradient(90deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.24) 50%,
-      transparent 100%);
-  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
-}
+  .btn-laser-sheen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 55%;
+    transform: translateX(-180%) skewX(-22deg);
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.24) 50%,
+        transparent 100%);
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
 
-.btn-laser-sheen:hover::after {
-  transform: translateX(340%) skewX(-22deg);
-}
+  .btn-laser-sheen:hover::after {
+    transform: translateX(340%) skewX(-22deg);
+  }
 
-/* Muescas laterales estilo ticket perforado (para Ticket Ganador y Preventa) */
-.ticket-notches {
-  position: relative;
-}
+  /* Muescas laterales estilo ticket perforado (para Ticket Ganador y Preventa) */
+  .ticket-notches {
+    position: relative;
+  }
 
-.ticket-notches::before,
-.ticket-notches::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 20px;
-  height: 20px;
-  border-radius: 9999px;
-  background-color: #0c0030;
-  border: 1px solid rgba(132, 240, 252, 0.24);
-  transform: translateY(-50%);
-  pointer-events: none;
-  z-index: 2;
-}
+  .ticket-notches::before,
+  .ticket-notches::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background-color: #0c0030;
+    border: 1px solid rgba(132, 240, 252, 0.24);
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: 2;
+  }
 
-.ticket-notches::before {
-  left: -11px;
-}
+  .ticket-notches::before {
+    left: -11px;
+  }
 
-.ticket-notches::after {
-  right: -11px;
+  .ticket-notches::after {
+    right: -11px;
+  }
 }
 
 /* Ocultación limpia de barra de scroll en modales, vistas previas y carruseles */
