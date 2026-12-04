@@ -217,7 +217,8 @@ export function Hero3DStage() {
                     {tickets.priceFormatted}
                   </p>
                   <p className="mt-0.5 text-xs text-lilac-300">
-                    {tickets.currencyNote}
+                    {tickets.currencyNote} · En puerta{" "}
+                    {tickets.door.priceFormatted}
                   </p>
                 </div>
 
@@ -246,7 +247,7 @@ export function Hero3DStage() {
                       aria-hidden="true"
                     />
                     <span className="truncate">
-                      Física: Credimas (4 sucursales) & Akarumi
+                      Anticipadas: Único canal CREDIMAS (4 suc.)
                     </span>
                   </li>
                 </ul>
@@ -258,7 +259,7 @@ export function Hero3DStage() {
                     Tokyo Street 3
                   </p>
                   <p className="mt-0.5 text-[11px] leading-snug text-lilac-300">
-                    Menores de hasta 10 años gratis con adulto responsable.
+                    Niños hasta 10 años y CUD vigente gratis (acompañante paga).
                   </p>
                 </div>
                 <div className="shrink-0 rounded bg-white p-1.5">
