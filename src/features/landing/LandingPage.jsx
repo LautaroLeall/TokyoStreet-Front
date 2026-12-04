@@ -34,7 +34,7 @@ export default function LandingPage() {
       <AttractionsSection />
 
       <ScrollKineticRibbon
-        text="TOKYO STREET · 2.ª PREVENTA ACTIVA · CLUB SPORTIVO FLORESTA"
+        text="TOKYO STREET · ANTICIPADAS CREDIMAS $6.500 · EN PUERTA $8.000 · CRONOGRAMA OFICIAL 13 A 21 HS"
         direction="left"
         stroke="pink"
       />
