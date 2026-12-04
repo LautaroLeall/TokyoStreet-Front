@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://tokyo-street-3va.vercel.app/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -15,6 +15,31 @@
       <image:loc>https://tokyo-street-3va.vercel.app/brand/logo-tokyo-street-3ra.webp</image:loc>
       <image:title>Logo oficial Tokyo Street 3.ª Edición</image:title>
       <image:caption>Identidad visual oficial de Tokyo Street Tucumán 2026</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/promos/cronograma-oficial.webp</image:loc>
+      <image:title>Cronograma oficial — Tokyo Street 3.ª Edición (13:00 a 21:00 hs)</image:title>
+      <image:caption>Cronograma oficial completo de Tokyo Street 3.ª Edición, domingo 13 de diciembre de 13:00 a 21:00 hs en Club Sportivo Floresta</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/promos/sorteo-moogalactico.webp</image:loc>
+      <image:title>Sorteo Express @moogalactico — 2 entradas para Tokyo Street</image:title>
+      <image:caption>Flyer oficial del Sorteo Express de Moogaláctico por 2 entradas para Tokyo Street, cierre lunes 7 de diciembre</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/promos/sorteo-beruluv-1.webp</image:loc>
+      <image:title>Sorteo Especial @beruluv — 6 entradas para Tokyo Street</image:title>
+      <image:caption>Portada del sorteo oficial de Beruluv y Tokyo Street por 6 entradas (3 ganadores, 2 entradas cada uno)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/promos/sorteo-beruluv-2.webp</image:loc>
+      <image:title>Sorteo Especial @beruluv — 6 entradas para Tokyo Street</image:title>
+      <image:caption>Pasos oficiales para participar del sorteo de Beruluv y Tokyo Street el jueves 10 de diciembre</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://tokyo-street-3va.vercel.app/promos/sorteo-credimas.webp</image:loc>
+      <image:title>Súper Sorteo @tarjetacredimas — 4 entradas para Tokyo Street</image:title>
+      <image:caption>Flyer oficial del Súper Sorteo de Tarjeta Credimas por 2 pares de entradas para Tokyo Street el 11 de diciembre</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://tokyo-street-3va.vercel.app/lineup/invitado-especial-ark.webp</image:loc>
@@ -99,19 +124,19 @@
   </url>
   <url>
     <loc>https://tokyo-street-3va.vercel.app/pasaporte</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://tokyo-street-3va.vercel.app/bases</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://tokyo-street-3va.vercel.app/privacidad</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
