@@ -112,7 +112,7 @@ export function LineupSection() {
   if (!activeMember) return null;
 
   return (
-    <ScrollPushSection id="invitados" accent="pink" className="py-4 sm:py-8">
+    <ScrollPushSection id="invitados" accent="pink">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
@@ -223,23 +223,15 @@ export function LineupSection() {
                       initial={
                         prefersReduced
                           ? { opacity: 1 }
-                          : {
-                              opacity: 0,
-                              scale: 1.06,
-                              filter: "brightness(1.25)",
-                            }
+                          : { opacity: 0, scale: 1.03 }
                       }
-                      animate={{
-                        opacity: 1,
-                        scale: 1,
-                        filter: "brightness(1)",
-                      }}
+                      animate={{ opacity: 1, scale: 1 }}
                       exit={
                         prefersReduced
                           ? { opacity: 0 }
-                          : { opacity: 0, scale: 0.96 }
+                          : { opacity: 0, scale: 0.98 }
                       }
-                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                       className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
                     />
                   </AnimatePresence>

@@ -64,7 +64,7 @@ export function StandsSection() {
   );
 
   return (
-    <ScrollPushSection id="stands" accent="pink" className="py-4 sm:py-8">
+    <ScrollPushSection id="stands" accent="pink">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading

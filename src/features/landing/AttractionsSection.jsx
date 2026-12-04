@@ -39,7 +39,7 @@ export function AttractionsSection() {
   const ActiveIcon = ICON_MAP[activeItem?.icon] || Sparkles;
 
   return (
-    <ScrollPushSection id="atractivos" accent="cyan" className="py-4 sm:py-8">
+    <ScrollPushSection id="atractivos" accent="cyan" preserveSticky>
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
           index="01"

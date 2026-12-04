@@ -42,7 +42,7 @@ export function PassportTeaserSection() {
   });
 
   return (
-    <ScrollPushSection id="pasaporte" accent="cyan" className="py-4 sm:py-8">
+    <ScrollPushSection id="pasaporte" accent="cyan">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
           {/* Columna Izquierda: Eje láser vertical abierto */}
@@ -64,7 +64,7 @@ export function PassportTeaserSection() {
                     </span>
 
                     <div className="min-w-0 pt-1">
-                      <h3 className="truncate whitespace-nowrap font-display text-lg uppercase tracking-wide text-white transition-colors group-hover:text-cyan-300">
+                      <h3 className="text-balance font-display text-base uppercase leading-snug tracking-wide text-white transition-colors group-hover:text-cyan-300 sm:text-lg">
                         {item.title}
                       </h3>
                       <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-lilac-300">
