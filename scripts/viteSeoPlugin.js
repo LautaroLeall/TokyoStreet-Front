@@ -40,6 +40,16 @@ function buildHomeGraph(origin, eventConfig) {
     ...(m.instagramUrl ? { sameAs: m.instagramUrl } : {}),
   }));
 
+  const subEvents = (eventConfig.schedule?.blocks || []).map((b) => ({
+    "@type": "Event",
+    name: b.title,
+    description: b.stageNote || `${b.categoryLabel} — Tokyo Street 3.ª Edición`,
+    startDate: b.startIso,
+    endDate: b.endIso,
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    eventStatus: "https://schema.org/EventScheduled",
+  }));
+
   const faqEntities = (eventConfig.faq?.items || []).map((item) => ({
     "@type": "Question",
     name: item.question,
@@ -91,6 +101,9 @@ function buildHomeGraph(origin, eventConfig) {
         image: [
           `${origin}/og-tokyo-street.jpg`,
           `${origin}/brand/logo-tokyo-street-3ra.webp`,
+          ...(eventConfig.schedule?.flyer?.src
+            ? [`${origin}${eventConfig.schedule.flyer.src}`]
+            : []),
         ],
         location: {
           "@type": "Place",
@@ -111,12 +124,13 @@ function buildHomeGraph(origin, eventConfig) {
           },
         },
         performer: performers,
+        ...(subEvents.length ? { subEvent: subEvents } : {}),
         organizer: { "@id": `${origin}/#organization` },
         offers: [
           {
             "@type": "Offer",
-            name: "Entrada General — 2.ª Preventa",
-            price: "6500",
+            name: "Entrada Anticipada — CREDIMAS (efectivo o 3 cuotas sin interés)",
+            price: String(eventConfig.tickets?.priceNumber || 6500),
             priceCurrency: "ARS",
             availability: "https://schema.org/InStock",
             validFrom: "2026-11-01T00:00:00-03:00",
@@ -124,7 +138,16 @@ function buildHomeGraph(origin, eventConfig) {
           },
           {
             "@type": "Offer",
-            name: "Entrada Menores (hasta 10 años)",
+            name: "Entrada en Puerta — Club Sportivo Floresta (13/12)",
+            price: String(eventConfig.tickets?.door?.priceNumber || 8000),
+            priceCurrency: "ARS",
+            availability: "https://schema.org/InStock",
+            validFrom: "2026-12-13T13:00:00-03:00",
+            url: `${origin}/#entradas`,
+          },
+          {
+            "@type": "Offer",
+            name: "Ingreso Gratuito — Niños hasta 10 años y Personas con CUD vigente",
             price: "0",
             priceCurrency: "ARS",
             availability: "https://schema.org/InStock",
@@ -217,6 +240,28 @@ function buildSitemapXml(origin, eventConfig, lastmod) {
     caption: g.alt || "Recuerdo oficial del festival Tokyo Street en Tucumán",
   }));
 
+  const promoImages = [
+    ...(eventConfig.schedule?.flyer?.src
+      ? [
+          {
+            loc: `${origin}${eventConfig.schedule.flyer.src}`,
+            title:
+              "Cronograma oficial — Tokyo Street 3.ª Edición (13:00 a 21:00 hs)",
+            caption:
+              eventConfig.schedule.flyer.alt ||
+              "Cronograma oficial de shows y concursos de Tokyo Street en Tucumán",
+          },
+        ]
+      : []),
+    ...(eventConfig.giveaways?.items || []).flatMap((g) =>
+      (g.images || []).map((img) => ({
+        loc: `${origin}${img.src}`,
+        title: `${g.badge} ${g.hostHandle} — ${g.prizeHighlight} para Tokyo Street`,
+        caption: img.alt || `${g.title} — ${g.prizeDetail}`,
+      })),
+    ),
+  ];
+
   const homeImages = [
     {
       loc: `${origin}/og-tokyo-street.jpg`,
@@ -229,6 +274,7 @@ function buildSitemapXml(origin, eventConfig, lastmod) {
       title: "Logo oficial Tokyo Street 3.ª Edición",
       caption: "Identidad visual oficial de Tokyo Street Tucumán 2026",
     },
+    ...promoImages,
     ...lineupImages,
     ...galleryImages,
   ];
@@ -311,6 +357,17 @@ function buildLlmsTxt(origin, eventConfig) {
     )
     .join("\n");
 
+  const scheduleLines = (eventConfig.schedule?.blocks || [])
+    .map((b) => `- ${b.time}: ${b.title}`)
+    .join("\n");
+
+  const giveawayLines = (eventConfig.giveaways?.items || [])
+    .map(
+      (g) =>
+        `- ${g.hostHandle} (${g.badge}): ${g.prizeDetail} — ${g.drawDateLabel} (${g.instagramUrl})`,
+    )
+    .join("\n");
+
   const faqLines = (eventConfig.faq?.items || [])
     .map((f) => `- **${f.question}** ${f.answer}`)
     .join("\n");
@@ -323,10 +380,18 @@ function buildLlmsTxt(origin, eventConfig) {
 - **Sitio Oficial:** ${origin}/
 - **Fecha y Horario:** ${eventConfig.event?.dateLabel || "Domingo 13 de diciembre de 2026"}, ${eventConfig.event?.hoursLabel || "13:00 a 21:00 hs"}
 - **Sede:** ${eventConfig.event?.venue?.name || "Club Sportivo Floresta"} — ${eventConfig.event?.venue?.fullAddress || "Av. Colón 471, San Miguel de Tucumán, Tucumán"}
-- **Entradas:** 2.ª Preventa ${eventConfig.tickets?.priceFormatted || "$6.500"} ARS (niños hasta 10 años ingresan GRATIS).
-  - Online vía WhatsApp oficial: Sahra Luna (+54 9 381 333-2116).
-  - Venta física: CREDIMAS (4 sucursales en Tucumán con 3 cuotas sin interés: San Martín 880 SMT, Av. San Martín 141 Banda del Río Salí, Av. Aconquija 2047 Yerba Buena, San Martín 160 Tafí Viejo) y Akarumi Yume Manga Café (Muñecas 569, SMT).
+- **Entradas:**
+  - **Anticipadas (ÚNICO canal activo): CREDIMAS** al valor de preventa ${eventConfig.tickets?.priceFormatted || "$6.500"} ARS — pago en **efectivo** o **3 cuotas sin interés con Tarjeta Credimas** en las 4 sucursales (San Martín 880 SMT, Av. San Martín 141 Banda del Río Salí, Av. Aconquija 2047 Yerba Buena, San Martín 160 Tafí Viejo; Lun a Vie 08:30–13:30 / Sáb 09:00–13:00).
+  - **Entrada en puerta (13/12):** ${eventConfig.tickets?.door?.priceFormatted || "$8.000"} ARS en boletería del Club Sportivo Floresta.
+  - **Ingresos gratuitos:** Niños de hasta 10 años gratis (acompañados por un adulto responsable) y Personas con CUD vigente gratis (acompañante abona entrada).
 - **Instagram Oficial:** ${eventConfig.brand?.instagramUrl || "https://www.instagram.com/tokyostreet.tuc/"}
+
+## Cronograma Oficial (${eventConfig.event?.hoursLabel || "13:00 a 21:00 hs"})
+${scheduleLines}
+- ${eventConfig.schedule?.bonusNote || "Además, durante todo el evento habrá sorteos y regalitos para los asistentes."}
+
+## Sorteos Oficiales de Entradas en Instagram
+${giveawayLines}
 
 ## Páginas Principales
 - [Inicio y Programa Completo](${origin}/)
