@@ -3,14 +3,16 @@ import { motion, useReducedMotion } from "framer-motion";
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1];
 
 /**
- * Revelado 3D bidireccional al hacer scroll:
- * aparece con perspectiva 3D al entrar en pantalla y vuelve a desvanecerse/replegarse al salir
- * (salvo que se pase explícitamente once={true}).
+ * Revelado bidireccional inteligente al hacer scroll (móvil, tablet, notebook y PC):
+ * - amount: "some" + margen superior generoso (50px): un bloque largo jamás desaparece
+ *   mientras parte de él siga visible en pantalla, pero vuelve a entrar suavemente cuando
+ *   salís por completo y volvés a scrollear hacia él.
+ * - Solo transform (y + scale sutil) + opacity: 60/120fps limpios sin blur ni cortes 3D.
  */
 export function RevealBlock({
   children,
   delay = 0,
-  y = 28,
+  y = 24,
   once = false,
   className = "",
 }) {
@@ -20,13 +22,14 @@ export function RevealBlock({
     return <div className={className}>{children}</div>;
   }
 
+  const safeDelay = Math.min(Math.max(delay, 0), 0.16);
+
   return (
     <motion.div
-      initial={{ opacity: 0, y, rotateX: 12, scale: 0.97 }}
-      whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-      viewport={{ once, amount: 0.14, margin: "-4% 0px -4% 0px" }}
-      transition={{ duration: 0.54, delay, ease: EASE_OUT_EXPO }}
-      style={{ transformPerspective: 1000 }}
+      initial={{ opacity: 0, y, scale: 0.98 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once, amount: "some", margin: "50px 0px -20px 0px" }}
+      transition={{ duration: 0.48, delay: safeDelay, ease: EASE_OUT_EXPO }}
       className={className}
     >
       {children}
@@ -35,72 +38,43 @@ export function RevealBlock({
 }
 
 /**
- * Contenedor con cascada 3D bidireccional (entra y sale dinámicamente al scrollear arriba/abajo).
+ * Contenedor de grilla/lista cinética:
+ * deja el revelado a cada StaggerItem individual para que en listas altas
+ * (móvil/tablet/notebook) cada tarjeta o fila entre y salga exactamente al pasar por pantalla.
  */
-export function StaggerGrid({
-  ref,
+export function StaggerGrid({ ref, children, className = "" }) {
+  return (
+    <div ref={ref} className={className}>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Ítem individual con entrada y salida bidireccional al scrollear:
+ * - amount: 0.08 sobre una sola tarjeta equivale a ~15-30px visibles (siempre se dispara a tiempo)
+ * - Nunca deja toda una grilla en blanco si es más alta que el viewport
+ */
+export function StaggerItem({
   children,
-  stagger = 0.065,
+  delay = 0,
   once = false,
   className = "",
 }) {
   const prefersReduced = useReducedMotion();
 
   if (prefersReduced) {
-    return (
-      <div ref={ref} className={className}>
-        {children}
-      </div>
-    );
-  }
-
-  return (
-    <motion.div
-      ref={ref}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once, amount: 0.1, margin: "-3% 0px -3% 0px" }}
-      variants={{
-        hidden: {
-          transition: { staggerChildren: 0.03, staggerDirection: -1 },
-        },
-        visible: {
-          transition: { staggerChildren: stagger },
-        },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-export function StaggerItem({ children, className = "" }) {
-  const prefersReduced = useReducedMotion();
-
-  if (prefersReduced) {
     return <div className={className}>{children}</div>;
   }
 
+  const safeDelay = Math.min(Math.max(delay, 0), 0.18);
+
   return (
     <motion.div
-      variants={{
-        hidden: {
-          opacity: 0,
-          y: 26,
-          rotateX: 14,
-          scale: 0.96,
-          transition: { duration: 0.32, ease: "easeIn" },
-        },
-        visible: {
-          opacity: 1,
-          y: 0,
-          rotateX: 0,
-          scale: 1,
-          transition: { duration: 0.5, ease: EASE_OUT_EXPO },
-        },
-      }}
-      style={{ transformPerspective: 1000 }}
+      initial={{ opacity: 0, y: 26, scale: 0.975 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once, amount: 0.08, margin: "45px 0px -20px 0px" }}
+      transition={{ duration: 0.46, delay: safeDelay, ease: EASE_OUT_EXPO }}
       className={className}
     >
       {children}
