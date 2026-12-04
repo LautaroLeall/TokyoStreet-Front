@@ -2,9 +2,9 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 
 /**
- * Scroll inercial suave (Lenis) en toda la plataforma.
- * Expone la instancia en window.__tokyoLenis para saltos suaves al Hero (#inicio)
- * y cede el control cuando un menú o modal bloquea el body.
+ * Scroll inercial suave (Lenis) exclusivamente para escritorio/notebook con puntero fino.
+ * - En móviles y tablets (táctiles) deja libre el scroll nativo del sistema operativo (60–120 Hz sin trabas).
+ * - Respeta prefers-reduced-motion y cede el control cuando un menú o modal bloquea el body.
  */
 export function SmoothScrollProvider({ children }) {
   useEffect(() => {
@@ -13,13 +13,20 @@ export function SmoothScrollProvider({ children }) {
       return undefined;
     }
 
+    const isFinePointerDesktop = window.matchMedia?.(
+      "(hover: hover) and (pointer: fine)",
+    ).matches;
+    if (!isFinePointerDesktop) {
+      return undefined;
+    }
+
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 0.85,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1.5,
+      wheelMultiplier: 1,
       anchors: {
-        offset: -56,
+        offset: -64,
       },
     });
 
