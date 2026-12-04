@@ -16,10 +16,9 @@ const Hero3DStage = lazy(() =>
 );
 
 export function HeroSection() {
-  const { brand, event, hero, tickets } = EVENT_CONFIG;
+  const { brand, event, hero } = EVENT_CONFIG;
   const timing = useEventClock(event.startIso, event.endIso);
   const prefersReduced = useReducedMotion();
-  const hasDirectTicketLink = Boolean(tickets.online.purchaseUrl);
 
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== "undefined"
@@ -65,9 +64,9 @@ export function HeroSection() {
         <div className="absolute inset-0 bg-gradient-to-b from-navy-950/55 via-navy-950/75 to-navy-950" />
       </div>
 
-      {/* Contenedor con retroceso 3D al hacer scroll (efecto empuje de la siguiente sección) */}
-      <HeroScrollPushWrapper className="min-h-[calc(100dvh-3.5rem)]">
-        <div className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-5 sm:px-6 sm:py-7 lg:py-8">
+      {/* Contenedor estable del Hero: compacto en móvil/tablet y 100dvh exacto en escritorio */}
+      <HeroScrollPushWrapper className="lg:min-h-[calc(100dvh-3.5rem)]">
+        <div className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-8 sm:px-6 sm:py-10 lg:py-8">
           <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
             {/* Columna Principal abierta: pura jerarquía editorial y neón */}
             <motion.div
@@ -233,20 +232,8 @@ export function HeroSection() {
                   ) : (
                     <NeonButton
                       as="a"
-                      href={
-                        hasDirectTicketLink
-                          ? tickets.online.purchaseUrl
-                          : "#entradas"
-                      }
-                      onClick={
-                        hasDirectTicketLink
-                          ? undefined
-                          : (e) => handleAnchorClick(e, "#entradas")
-                      }
-                      target={hasDirectTicketLink ? "_blank" : undefined}
-                      rel={
-                        hasDirectTicketLink ? "noopener noreferrer" : undefined
-                      }
+                      href="#entradas"
+                      onClick={(e) => handleAnchorClick(e, "#entradas")}
                       data-cursor-label="ENTRADAS"
                       variant="primary"
                       size="xl"
