@@ -70,7 +70,7 @@ export default function OrgPanelPage() {
     setCsvText,
     importingCsv,
     provisioningUsers,
-    provisionedList,
+    exportableCredentials,
     sessionPasswords,
     standToolNotice,
     setStandToolNotice,
@@ -95,8 +95,10 @@ export default function OrgPanelPage() {
     handleRevokeToken,
     handleSaveStand,
     handleImportCsv,
-    handleProvisionUsers,
-    downloadCredentialsCsv,
+    handleOpenExportPanel,
+    downloadCredentialsExcel,
+    downloadCredentialsTxt,
+    copyAllCredentials,
     exportWinnersCsv,
   } = useOrgDashboard();
 
@@ -287,7 +289,7 @@ export default function OrgPanelPage() {
                 setCsvText={setCsvText}
                 importingCsv={importingCsv}
                 provisioningUsers={provisioningUsers}
-                provisionedList={provisionedList}
+                exportableCredentials={exportableCredentials}
                 sessionPasswords={sessionPasswords}
                 standToolNotice={standToolNotice}
                 setStandToolNotice={setStandToolNotice}
@@ -300,8 +302,10 @@ export default function OrgPanelPage() {
                 onToggleStand={handleToggleStand}
                 onSaveStand={handleSaveStand}
                 onImportCsv={handleImportCsv}
-                onProvisionUsers={handleProvisionUsers}
-                onDownloadCredentialsCsv={downloadCredentialsCsv}
+                onOpenExportPanel={handleOpenExportPanel}
+                onDownloadCredentialsExcel={downloadCredentialsExcel}
+                onDownloadCredentialsTxt={downloadCredentialsTxt}
+                onCopyAllCredentials={copyAllCredentials}
               />
             </motion.div>
           ) : (
