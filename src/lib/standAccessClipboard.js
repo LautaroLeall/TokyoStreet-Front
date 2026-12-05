@@ -13,6 +13,7 @@ export function formatStandAccessMessage({
 }) {
   const email = buildStandAccessEmail(stand?.number, stand?.access_email);
   const password = stand?.access_password || sessionPassword || "";
+  const standLabel = stand?.name || "Stand";
   const resolvedOrigin =
     origin ||
     (typeof window !== "undefined" && window.location?.origin
@@ -22,7 +23,7 @@ export function formatStandAccessMessage({
 
   const lines = [
     "Acceso Oficial Panel de Stand — Tokyo Street",
-    `• Puesto: #${stand?.number} (${stand?.name || ""})`,
+    `• Stand: ${standLabel}`,
     `• Enlace: ${standUrl}`,
     `• Correo: ${email}`,
   ];
@@ -35,8 +36,8 @@ export function formatStandAccessMessage({
   const notice = {
     type: hasPassword ? "ok" : "warn",
     text: hasPassword
-      ? `Copiado #${stand?.number}: ${email} | Clave: ${password}`
-      : `Correo copiado (${email}), pero este puesto aún no tiene clave guardada. Tocá Editar o Accesos para asignarla.`,
+      ? `Copiado ${standLabel}: ${email} | Clave: ${password}`
+      : `Correo copiado (${email}), pero este stand aún no tiene clave guardada. Tocá Editar o Accesos para asignarla.`,
   };
 
   return {
