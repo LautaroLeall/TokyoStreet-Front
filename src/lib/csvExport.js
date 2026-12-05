@@ -1,25 +1,66 @@
 /**
  * Utilidades de parseo e importación/exportación CSV con BOM UTF-8 (compatible con Excel).
+ * Soporta tanto listado simple (1 nombre de stand por línea) como formato CSV clásico (numero,nombre,rubro).
  */
 
-export function parseStandsCsvText(csvText) {
+const IGNORED_PLAIN_HEADERS = new Set([
+  "nombre",
+  "stand",
+  "stands",
+  "listado",
+  "lista",
+  "emprendimiento",
+  "emprendimientos",
+]);
+
+export function parseStandsCsvText(csvText, nextStartNumber = 1) {
   const lines = String(csvText || "")
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);
 
   const rows = [];
+  let autoNum = Math.max(1, Number.parseInt(nextStartNumber, 10) || 1);
+  const seenNames = new Set();
+
   for (const line of lines) {
-    const parts = line.split(/[;,]/).map((p) => p.trim());
-    const num = Number.parseInt(parts[0], 10);
-    if (Number.isNaN(num) || num < 1 || !parts[1]) continue;
+    const hasDelimiter = /[;,]/.test(line);
+
+    if (hasDelimiter) {
+      const parts = line.split(/[;,]/).map((p) => p.trim());
+      const num = Number.parseInt(parts[0], 10);
+      if (Number.isNaN(num) || num < 1 || !parts[1]) continue;
+      const cleanName = parts[1].replace(/\s+/g, " ").trim();
+      if (cleanName.length < 2) continue;
+      rows.push({
+        number: num,
+        name: cleanName,
+        category: parts[2] || "General",
+        contact_name: parts[3] || null,
+      });
+      autoNum = Math.max(autoNum, num + 1);
+      seenNames.add(cleanName.toLowerCase());
+      continue;
+    }
+
+    // Formato directo: 1 nombre de stand por línea (ej. listado de WhatsApp)
+    const cleanName = line
+      .replace(/^[-•*\d.)\s]+/, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (cleanName.length < 2) continue;
+    const key = cleanName.toLowerCase();
+    if (IGNORED_PLAIN_HEADERS.has(key) || seenNames.has(key)) continue;
+
+    seenNames.add(key);
     rows.push({
-      number: num,
-      name: parts[1],
-      category: parts[2] || "Merchandising",
-      contact_name: parts[3] || null,
+      number: autoNum++,
+      name: cleanName,
+      category: "General",
+      contact_name: null,
     });
   }
+
   return rows;
 }
 
@@ -38,8 +79,7 @@ function triggerCsvDownload(filename, csvContent) {
 
 export function downloadStandCredentialsCsv(creds) {
   if (!Array.isArray(creds) || creds.length === 0) return;
-  const header =
-    "Numero_Stand,Nombre_Stand,Rubro,Usuario_Email,Password_Acceso,URL_Mostrador\n";
+  const header = "Nombre_Stand,Usuario_Email,Password_Acceso,URL_Mostrador\n";
   const origin =
     typeof window !== "undefined"
       ? window.location.origin
@@ -48,7 +88,7 @@ export function downloadStandCredentialsCsv(creds) {
   const body = creds
     .map(
       (c) =>
-        `${c.stand_number},"${String(c.stand_name || "").replace(/"/g, '""')}","${c.category || ""}",${c.email},${c.password},${origin}/stand`,
+        `"${String(c.stand_name || "").replace(/"/g, '""')}",${c.email},${c.password},${origin}/stand`,
     )
     .join("\n");
 
