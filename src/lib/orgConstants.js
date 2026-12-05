@@ -1,5 +1,6 @@
 export const STAND_CATEGORIES = [
   "Todos",
+  "General",
   "Manga",
   "Gastronomía",
   "K-Pop",
@@ -16,7 +17,7 @@ export const EMPTY_STAND_FORM = {
   id: null,
   number: "",
   name: "",
-  category: "Merchandising",
+  category: "General",
   contactName: "",
   accessPassword: "",
   status: "active",
