@@ -135,7 +135,7 @@ describe("Tests de UI y Accesibilidad — Tokyo Street", () => {
     );
     expect(screen.queryByText(/Modo prueba/i)).not.toBeInTheDocument();
 
-    render(
+    const { rerender: rerenderStands } = render(
       <OrgStandsTab
         standsList={[]}
         standSearch=""
@@ -157,7 +157,7 @@ describe("Tests de UI y Accesibilidad — Tokyo Street", () => {
         setCsvText={vi.fn()}
         importingCsv={false}
         provisioningUsers={false}
-        provisionedList={[]}
+        exportableCredentials={[]}
         sessionPasswords={{}}
         standToolNotice={null}
         setStandToolNotice={vi.fn()}
@@ -170,14 +170,72 @@ describe("Tests de UI y Accesibilidad — Tokyo Street", () => {
         onToggleStand={vi.fn()}
         onSaveStand={vi.fn()}
         onImportCsv={vi.fn()}
-        onProvisionUsers={vi.fn()}
-        onDownloadCredentialsCsv={vi.fn()}
+        onOpenExportPanel={vi.fn()}
+        onDownloadCredentialsExcel={vi.fn()}
+        onDownloadCredentialsTxt={vi.fn()}
+        onCopyAllCredentials={vi.fn()}
       />,
     );
     expect(
       screen.getByText(/Todavía no hay stands cargados en la base de datos/i),
     ).toBeInTheDocument();
-    expect(screen.getByText("0 puestos")).toBeInTheDocument();
+    expect(screen.getByText("0 stands")).toBeInTheDocument();
+
+    const sampleStand = {
+      id: 1,
+      number: 1,
+      name: "MOOGALACTICO",
+      category: "General",
+      status: "active",
+      stamps_count: 0,
+    };
+    rerenderStands(
+      <OrgStandsTab
+        standsList={[sampleStand]}
+        standSearch=""
+        setStandSearch={vi.fn()}
+        categoryFilter="Todos"
+        setCategoryFilter={vi.fn()}
+        standStatusFilter="all"
+        setStandStatusFilter={vi.fn()}
+        standPageSize={10}
+        setStandPageSize={vi.fn()}
+        setStandPage={vi.fn()}
+        updatingStandId={null}
+        standTool={null}
+        setStandTool={vi.fn()}
+        standForm={{}}
+        setStandForm={vi.fn()}
+        savingStand={false}
+        csvText=""
+        setCsvText={vi.fn()}
+        importingCsv={false}
+        provisioningUsers={false}
+        exportableCredentials={[]}
+        sessionPasswords={{}}
+        standToolNotice={null}
+        setStandToolNotice={vi.fn()}
+        filteredStands={[sampleStand]}
+        paginatedStands={[sampleStand]}
+        totalStandPages={1}
+        safeStandPage={1}
+        standStartIndex={0}
+        standEndIndex={1}
+        onToggleStand={vi.fn()}
+        onSaveStand={vi.fn()}
+        onImportCsv={vi.fn()}
+        onOpenExportPanel={vi.fn()}
+        onDownloadCredentialsExcel={vi.fn()}
+        onDownloadCredentialsTxt={vi.fn()}
+        onCopyAllCredentials={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: /Exportar \(1\)/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Acceso/i }),
+    ).not.toBeInTheDocument();
 
     render(
       <OrgControlTab
@@ -253,7 +311,9 @@ describe("Tests de UI y Accesibilidad — Tokyo Street", () => {
 
     const stampBtn = screen.getByRole("button", { name: /Kitsune Store/i });
     await user.click(stampBtn);
-    expect(screen.getByText(/Rubro: Manga/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Stand oficial · Método: Escaneo QR/i),
+    ).toBeInTheDocument();
 
     const { rerender: rerenderTicket } = render(
       <WinnerTicketModal
@@ -412,6 +472,8 @@ describe("Tests de UI y Accesibilidad — Tokyo Street", () => {
     });
     expect(withPass.hasPassword).toBe(true);
     expect(withPass.email).toBe("stand07@tokyostreet.com.ar");
+    expect(withPass.message).toContain("• Stand: Kitsune Store");
+    expect(withPass.message).not.toContain("Puesto: #7");
     expect(withPass.message).toContain("• Correo: stand07@tokyostreet.com.ar");
     expect(withPass.message).toContain("• Contraseña: TS3-ABC123");
     expect(withPass.notice.type).toBe("ok");
