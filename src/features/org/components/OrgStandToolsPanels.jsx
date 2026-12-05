@@ -1,5 +1,4 @@
-import { Download } from "lucide-react";
-import { STAND_CATEGORIES } from "@/lib/orgConstants";
+import { Copy, FileSpreadsheet, FileText } from "lucide-react";
 import { buildStandAccessEmail } from "@/lib/standAccessClipboard";
 
 export function OrgStandToolsPanels({
@@ -11,10 +10,12 @@ export function OrgStandToolsPanels({
   csvText,
   setCsvText,
   importingCsv,
-  provisionedList,
+  exportableCredentials = [],
   onSaveStand,
   onImportCsv,
-  onDownloadCredentialsCsv,
+  onDownloadCredentialsExcel,
+  onDownloadCredentialsTxt,
+  onCopyAllCredentials,
 }) {
   if (standTool === "form") {
     return (
@@ -24,7 +25,7 @@ export function OrgStandToolsPanels({
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-xs font-bold uppercase text-cyan-300">
-            {standForm.id ? `Editar Stand #${standForm.number}` : "Nuevo Stand"}
+            {standForm.id ? "Editar Stand" : "Nuevo Stand"}
           </span>
           <button
             type="button"
@@ -35,35 +36,15 @@ export function OrgStandToolsPanels({
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-12">
-          <div className="sm:col-span-2">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+          <div className="sm:col-span-7">
             <label className="block font-mono text-[10px] uppercase text-lilac-400">
-              Puesto
-            </label>
-            <input
-              type="number"
-              min={1}
-              max={500}
-              required
-              value={standForm.number}
-              onChange={(e) =>
-                setStandForm((p) => ({
-                  ...p,
-                  number: e.target.value,
-                }))
-              }
-              className="mt-1 h-9 w-full rounded-lg border border-white/15 bg-navy-950 px-2.5 font-mono text-xs text-white"
-            />
-          </div>
-
-          <div className="col-span-2 sm:col-span-4">
-            <label className="block font-mono text-[10px] uppercase text-lilac-400">
-              Nombre
+              Nombre del Stand
             </label>
             <input
               type="text"
               required
-              placeholder="Ej: Kitsune Store"
+              placeholder="Ej: MOOGALACTICO"
               value={standForm.name}
               onChange={(e) =>
                 setStandForm((p) => ({ ...p, name: e.target.value }))
@@ -72,44 +53,9 @@ export function OrgStandToolsPanels({
             />
           </div>
 
-          <div className="sm:col-span-2">
-            <label className="block font-mono text-[10px] uppercase text-lilac-400">
-              Rubro
-            </label>
-            <select
-              value={standForm.category}
-              onChange={(e) =>
-                setStandForm((p) => ({ ...p, category: e.target.value }))
-              }
-              className="mt-1 h-9 w-full rounded-lg border border-white/15 bg-navy-950 px-2 font-mono text-xs text-white"
-            >
-              {STAND_CATEGORIES.filter((c) => c !== "Todos").map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="sm:col-span-2">
-            <label className="block font-mono text-[10px] uppercase text-lilac-400">
-              Juego
-            </label>
-            <select
-              value={standForm.status || "active"}
-              onChange={(e) =>
-                setStandForm((p) => ({ ...p, status: e.target.value }))
-              }
-              className="mt-1 h-9 w-full rounded-lg border border-white/15 bg-navy-950 px-2 font-mono text-xs text-white"
-            >
-              <option value="active">Participa</option>
-              <option value="disabled">No juega</option>
-            </select>
-          </div>
-
-          <div className="col-span-2 sm:col-span-2">
+          <div className="sm:col-span-5">
             <label className="block font-mono text-[10px] uppercase text-cyan-300">
-              Clave /stand
+              Clave /stand (opcional)
             </label>
             <input
               type="text"
@@ -133,12 +79,13 @@ export function OrgStandToolsPanels({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <span className="truncate font-mono text-[11px] text-lilac-400">
-            Correo:{" "}
+            Correo automático:{" "}
             <strong className="text-cyan-300">
               {buildStandAccessEmail(standForm.number || 1)}
-            </strong>
+            </strong>{" "}
+            · General · Participa
           </span>
           <button
             type="submit"
@@ -160,7 +107,7 @@ export function OrgStandToolsPanels({
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-xs font-bold uppercase text-cyan-300">
-            Importar CSV (numero,nombre,rubro)
+            Pegar lista de stands (1 nombre por línea)
           </span>
           <button
             type="button"
@@ -171,46 +118,92 @@ export function OrgStandToolsPanels({
           </button>
         </div>
         <textarea
-          rows={3}
+          rows={5}
           value={csvText}
           onChange={(e) => setCsvText(e.target.value)}
-          placeholder={"71,Kitsune Store,Manga\n72,Harajuku Prints,Ilustración"}
+          placeholder={"MOOGALACTICO\nHANAKAI\nSHIRO\nANGELINA"}
           className="w-full rounded-lg border border-white/15 bg-navy-950 p-2.5 font-mono text-xs text-white"
         />
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-[11px] text-lilac-400">
+            Todos entran activos (General). Los nombres ya cargados se omiten
+            sin duplicar.
+          </span>
           <button
             type="submit"
             disabled={importingCsv || !csvText.trim()}
             className="h-9 rounded-lg bg-pink-600 px-4 font-mono text-xs font-bold uppercase text-white hover:bg-pink-500 disabled:opacity-40"
           >
-            {importingCsv ? "..." : "Importar"}
+            {importingCsv ? "..." : "Importar lista"}
           </button>
         </div>
       </form>
     );
   }
 
-  if (standTool === "credentials" && provisionedList.length > 0) {
+  if (standTool === "credentials") {
+    const total = exportableCredentials.length;
+    const missingPassCount = exportableCredentials.filter(
+      (c) => !c.hasPassword,
+    ).length;
+
     return (
-      <div className="flex items-center justify-between gap-2 rounded-xl border border-pink-400/40 bg-navy-900/90 px-3.5 py-2.5">
-        <span className="truncate font-mono text-xs text-white">
-          {provisionedList.length} accesos listos
-        </span>
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={onDownloadCredentialsCsv}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-ok px-3 font-mono text-xs font-bold uppercase text-navy-950"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Descargar CSV</span>
-          </button>
+      <div className="space-y-3 rounded-xl border border-pink-400/40 bg-navy-900/90 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span className="font-mono text-xs font-bold uppercase text-cyan-300">
+              Exportar y copiar accesos ({total} stands activos)
+            </span>
+            {missingPassCount > 0 ? (
+              <p className="mt-0.5 font-mono text-[11px] text-warn">
+                {missingPassCount} stand(s) aún sin clave generada. Cerrá y
+                volvé a abrir Exportar para reintentar automáticamente.
+              </p>
+            ) : (
+              <p className="mt-0.5 font-mono text-[11px] text-lilac-300">
+                Todos los stands activos tienen correo y clave listos para
+                compartir.
+              </p>
+            )}
+          </div>
           <button
             type="button"
             onClick={() => setStandTool(null)}
-            className="font-mono text-xs text-lilac-400"
+            className="font-mono text-xs text-lilac-400 hover:text-white"
           >
             Cerrar
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={total === 0}
+            onClick={onDownloadCredentialsExcel}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ok px-3.5 font-mono text-xs font-bold uppercase text-navy-950 transition hover:brightness-110 disabled:opacity-40"
+          >
+            <FileSpreadsheet className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Excel (.xlsx)</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={total === 0}
+            onClick={onDownloadCredentialsTxt}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-cyan-300/45 bg-cyan-300/15 px-3.5 font-mono text-xs font-bold uppercase text-cyan-200 transition hover:bg-cyan-300/25 disabled:opacity-40"
+          >
+            <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>TXT (.txt)</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={total === 0}
+            onClick={onCopyAllCredentials}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-pink-600 px-3.5 font-mono text-xs font-bold uppercase text-white transition hover:bg-pink-500 disabled:opacity-40"
+          >
+            <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Copiar todos</span>
           </button>
         </div>
       </div>
