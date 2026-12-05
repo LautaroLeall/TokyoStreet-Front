@@ -60,7 +60,7 @@ export function StandLoginView({
         <form onSubmit={onLogin} className="mt-5 space-y-4">
           <ValidatedField
             id="stand-email"
-            label="Correo del Puesto"
+            label="Correo del Stand"
             placeholder="stand01@tokyostreet.com.ar"
             value={email}
             onChange={(e) => setEmail(e.target.value)}

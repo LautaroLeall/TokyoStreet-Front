@@ -7,7 +7,6 @@ import { motion, useReducedMotion } from "framer-motion";
 export function HankoStamp({
   index,
   filled = false,
-  standNumber = null,
   standName = "",
   timeLabel = "",
   compact = false,
@@ -75,22 +74,22 @@ export function HankoStamp({
             ? "cursor-pointer hover:brightness-110 active:scale-95"
             : ""
         } ${sizeClasses}`}
-        aria-label={`Sello ${index} de 15: Stand ${standNumber || index}${standName ? `, ${standName}` : ""}${timeLabel ? `, ${timeLabel}` : ""}`}
+        aria-label={`Sello ${index} de 15${standName ? `: ${standName}` : ""}${timeLabel ? `, ${timeLabel}` : ""}`}
       >
         <span
           className="pointer-events-none absolute inset-1 rounded-full border border-white/45"
           aria-hidden="true"
         />
-        <span className="whitespace-nowrap font-display text-[10px] min-[360px]:text-xs leading-none sm:text-sm">
-          #{standNumber ?? index}
+        <span className="whitespace-nowrap font-jp text-[11px] min-[360px]:text-xs font-black leading-none sm:text-sm">
+          印
         </span>
         {!compact && standName ? (
           <span className="mt-0.5 max-w-[85%] truncate whitespace-nowrap text-[8px] min-[360px]:text-[9px] min-[400px]:text-[10px] font-semibold uppercase tracking-tight text-white/95">
             {standName}
           </span>
         ) : (
-          <span className="mt-0.5 whitespace-nowrap font-jp text-[8px] min-[360px]:text-[9px] font-bold uppercase tracking-wider text-white/95">
-            印 OK
+          <span className="mt-0.5 whitespace-nowrap font-mono text-[8px] min-[360px]:text-[9px] font-bold uppercase tracking-wider text-white/95">
+            {String(index).padStart(2, "0")}
           </span>
         )}
         {!compact && timeLabel ? (

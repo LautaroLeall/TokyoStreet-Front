@@ -107,9 +107,6 @@ export default function StandPanelPage() {
                 isGameBlocked ? "bg-warn" : "bg-ok shadow-[0_0_8px_#22c55e]"
               }`}
             />
-            <span className="shrink-0 font-mono text-xs font-bold text-pink-400 sm:text-sm">
-              #{stand.number}
-            </span>
             <h1 className="truncate font-display text-sm uppercase tracking-wide text-white sm:text-lg">
               {stand.name}
             </h1>

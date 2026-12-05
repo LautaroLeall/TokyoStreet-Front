@@ -216,11 +216,6 @@ export default function RedeemTokenPage() {
     const isExhausted = data?.prize_status === "exhausted";
     const standName =
       data?.stamp?.stand_name || data?.stand?.name || "Stand del festival";
-    const standNumber =
-      data?.stamp?.stand_number ||
-      data?.stand?.number ||
-      data?.stamp?.stand_id ||
-      1;
     const count = data?.progress?.count ?? data?.stamp_count ?? 1;
     const target = data?.progress?.target ?? data?.target ?? 15;
 
@@ -229,13 +224,13 @@ export default function RedeemTokenPage() {
         tone="ok"
         icon={CheckCircle2}
         title={`¡Sello ${count} de ${target} en ${standName}!`}
-        description={`Acreditaste correctamente tu sello en el Stand #${standNumber} (${standName}).`}
+        description={`Acreditaste correctamente tu sello en ${standName}.`}
         extraContent={
           <div className="mt-4 space-y-3">
             {inAppBanner}
             <StampConfirmationBurst
               badgeTitle={standName}
-              subtitle={`Stand #${standNumber} · Sello ${count} de ${target}`}
+              subtitle={`Sello ${count} de ${target}`}
               kanji="印"
             />
 
