@@ -42,6 +42,7 @@ import {
 import {
   getStaffSession,
   loginStaff,
+  logoutStaff,
   orgGetDashboard,
   orgMarkDelivered,
   orgUpsertStand,
@@ -283,6 +284,11 @@ describe("Servicios 100% Supabase (passportService y staffService)", () => {
     });
     const staffSess = await getStaffSession();
     expect(staffSess?.user?.email).toBe("org@tokyostreet.com.ar");
+
+    signOutMock.mockResolvedValueOnce({ error: null });
+    const logoutRes = await logoutStaff();
+    expect(logoutRes.ok).toBe(true);
+    expect(signOutMock).toHaveBeenCalledWith({ scope: "local" });
   });
 
   it("consulta dashboard real y marca entrega de premio con cierre automático", async () => {

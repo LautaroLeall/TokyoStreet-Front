@@ -69,7 +69,7 @@ export async function loginStaff(email, password) {
 export async function logoutStaff() {
   if (!isSupabaseConfigured || !supabase) return { ok: true };
   try {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err.message };
