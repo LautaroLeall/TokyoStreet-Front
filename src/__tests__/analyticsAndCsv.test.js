@@ -1,4 +1,10 @@
 import { parseStandsCsvText } from "@/lib/csvExport";
+import {
+  buildStandCredentialsList,
+  buildStandCredentialsXlsxBytes,
+  formatAllStandCredentialsMessage,
+  formatStandCredentialsTxt,
+} from "@/lib/standCredentialsExport";
 import { computeEventTiming, formatCountdownUnits } from "@/lib/time";
 import {
   detectTrafficSource,
@@ -74,6 +80,86 @@ describe("Analítica de visitas, CSV y Reloj del Evento", () => {
       contact_name: null,
     });
     expect(rows[2].number).toBe(105);
+  });
+
+  it("parsea listado simple de stands (1 nombre por línea) con numeración interna automática en General y sin duplicados", () => {
+    const plainList = [
+      "Nombre",
+      "MOOGALACTICO",
+      "HANAKAI",
+      "  MIIWA DEZAIN  ",
+      "moogalactico",
+      "GAIWAN PASIÓN POR EL TÉ",
+    ].join("\n");
+
+    const rows = parseStandsCsvText(plainList, 10);
+    expect(rows).toHaveLength(4);
+    expect(rows[0]).toEqual({
+      number: 10,
+      name: "MOOGALACTICO",
+      category: "General",
+      contact_name: null,
+    });
+    expect(rows[1].number).toBe(11);
+    expect(rows[2].name).toBe("MIIWA DEZAIN");
+    expect(rows[3].number).toBe(13);
+  });
+
+  it("genera accesos unificados en Excel nativo (.xlsx), TXT limpio y texto copiable para WhatsApp", () => {
+    const entries = buildStandCredentialsList({
+      standsList: [
+        {
+          number: 1,
+          name: "GAIWAN PASIÓN POR EL TÉ",
+          status: "active",
+          access_password: "TS3-GAIWAN1",
+        },
+        {
+          number: 2,
+          name: "A & B STORE",
+          status: "active",
+          access_password: "",
+        },
+        {
+          number: 3,
+          name: "INACTIVO",
+          status: "disabled",
+          access_password: "TS3-OFF99",
+        },
+      ],
+      sessionPasswords: { 2: "TS3-AB2222" },
+      origin: "https://tokyo-street-3va.vercel.app",
+    });
+
+    expect(entries).toHaveLength(2);
+    expect(entries[0].email).toBe("stand01@tokyostreet.com.ar");
+    expect(entries[1].password).toBe("TS3-AB2222");
+
+    // Verificar paquete ZIP OOXML (.xlsx) válido con UTF-8 y escape XML
+    const xlsxBytes = buildStandCredentialsXlsxBytes(entries);
+    expect(xlsxBytes[0]).toBe(0x50); // P
+    expect(xlsxBytes[1]).toBe(0x4b); // K
+    expect(xlsxBytes[2]).toBe(0x03);
+    expect(xlsxBytes[3]).toBe(0x04);
+    const decoded = new TextDecoder().decode(xlsxBytes);
+    expect(decoded).toContain("[Content_Types].xml");
+    expect(decoded).toContain("xl/worksheets/sheet1.xml");
+    expect(decoded).toContain("GAIWAN PASIÓN POR EL TÉ");
+    expect(decoded).toContain("A &amp; B STORE");
+    expect(decoded).toContain("TS3-GAIWAN1");
+
+    // Verificar TXT legible
+    const txt = formatStandCredentialsTxt(entries);
+    expect(txt).toContain("01. GAIWAN PASIÓN POR EL TÉ");
+    expect(txt).toContain("Correo:     stand01@tokyostreet.com.ar");
+    expect(txt).toContain("Contraseña: TS3-GAIWAN1");
+    expect(txt).toContain("Total de stands: 2");
+
+    // Verificar bloque copiable para WhatsApp
+    const waMsg = formatAllStandCredentialsMessage(entries);
+    expect(waMsg).toContain("*GAIWAN PASIÓN POR EL TÉ*");
+    expect(waMsg).toContain("• Correo: stand02@tokyostreet.com.ar");
+    expect(waMsg).toContain("• Contraseña: TS3-AB2222");
   });
 
   it("calcula correctamente las 3 fases del evento (before / live / ended)", () => {
