@@ -329,16 +329,15 @@ export function PassportLiveBookTab({
         {selectedStamp ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-300/35 bg-navy-950/90 px-4 py-3 text-xs">
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pink-600 font-display text-xs text-white">
-                #{selectedStamp.stand_number || selectedStamp.stand_id}
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pink-600 font-jp text-xs font-black text-white">
+                印
               </span>
               <div>
                 <p className="font-display text-sm uppercase text-white">
                   {selectedStamp.stand_name}
                 </p>
                 <p className="font-mono text-[11px] text-lilac-300">
-                  Rubro: {selectedStamp.stand_category || "Feria Oficial"} ·
-                  Método:{" "}
+                  Stand oficial · Método:{" "}
                   {selectedStamp.method === "code"
                     ? "Código PIN (6 dígitos)"
                     : "Escaneo QR"}
@@ -370,8 +369,7 @@ export function PassportLiveBookTab({
           </div>
         ) : stampsCount > 0 ? (
           <p className="mt-2.5 text-center font-mono text-[11px] text-lilac-400">
-            Tocá cualquier sello estampado para ver el stand, rubro y hora
-            exacta.
+            Tocá cualquier sello estampado para ver el stand y la hora exacta.
           </p>
         ) : null}
 
