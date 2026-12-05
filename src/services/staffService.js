@@ -157,6 +157,43 @@ export async function orgListStands() {
   return callStaffRpc("org_list_stands", undefined, "Error al listar puestos.");
 }
 
+async function getFreshAccessToken() {
+  if (!isSupabaseConfigured || !supabase) return null;
+  const { data: sessData } = await supabase.auth.getSession();
+  const session = sessData?.session || null;
+  if (!session?.access_token) return null;
+
+  const expiresAtSec = Number(session.expires_at || 0);
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (
+    expiresAtSec > 0 &&
+    expiresAtSec - nowSec < 60 &&
+    typeof supabase.auth.refreshSession === "function"
+  ) {
+    const { data: refreshed } = await supabase.auth.refreshSession();
+    if (refreshed?.session?.access_token) {
+      return refreshed.session.access_token;
+    }
+  }
+  return session.access_token;
+}
+
+async function extractEdgeFunctionError(error, fallbackMsg) {
+  try {
+    if (error?.context && typeof error.context.json === "function") {
+      const payload = await error.context.json();
+      if (payload?.code === "UNAUTHORIZED_INVALID_JWT_FORMAT") {
+        return "La Edge Function admin-create-stand-users tiene 'Verify JWT' activo en Supabase. Desactivalo en Dashboard -> Edge Functions -> admin-create-stand-users -> Details.";
+      }
+      if (payload?.message) return payload.message;
+      if (payload?.error) return payload.error;
+    }
+  } catch {
+    // Ignorar fallo al leer cuerpo de respuesta
+  }
+  return error?.message || fallbackMsg;
+}
+
 export function generateDefaultStandPassword(length = 6) {
   const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   let suffix = "";
@@ -206,8 +243,7 @@ export async function orgUpsertStand({
     supabase
   ) {
     try {
-      const { data: sessData } = await supabase.auth.getSession();
-      const accessToken = sessData?.session?.access_token;
+      const accessToken = await getFreshAccessToken();
       const invokeOpts = {
         body: {
           action: "provision_batch",
@@ -229,11 +265,14 @@ export async function orgUpsertStand({
         authProvisioned = true;
         provisionedPassword = fnData.credentials?.[0]?.password || finalPass;
       } else {
-        authError =
-          fnData?.message ||
-          fnData?.error ||
-          fnError?.message ||
-          "No se pudo sincronizar el usuario en Supabase Auth.";
+        authError = fnError
+          ? await extractEdgeFunctionError(
+              fnError,
+              "No se pudo sincronizar el usuario en Supabase Auth.",
+            )
+          : fnData?.message ||
+            fnData?.error ||
+            "No se pudo sincronizar el usuario en Supabase Auth.";
       }
     } catch (err) {
       authError =
@@ -274,8 +313,7 @@ export async function orgProvisionStandUsers({
   if (!isSupabaseConfigured || !supabase) return SUPABASE_MISSING_ERROR;
 
   try {
-    const { data: sessData } = await supabase.auth.getSession();
-    const accessToken = sessData?.session?.access_token;
+    const accessToken = await getFreshAccessToken();
     const { data, error } = await supabase.functions.invoke(
       "admin-create-stand-users",
       {
@@ -290,7 +328,17 @@ export async function orgProvisionStandUsers({
           : {}),
       },
     );
-    if (error) throw error;
+    if (error) {
+      const detail = await extractEdgeFunctionError(
+        error,
+        "Error al generar credenciales de stands en el servidor.",
+      );
+      return {
+        ok: false,
+        error: error.code || "edge_function_error",
+        message: detail,
+      };
+    }
     return data || { ok: false, error: "empty_response" };
   } catch (err) {
     return {
