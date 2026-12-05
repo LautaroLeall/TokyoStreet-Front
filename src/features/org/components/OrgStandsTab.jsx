@@ -1,16 +1,12 @@
 import {
   ChevronLeft,
   ChevronRight,
-  KeyRound,
+  Download,
   Plus,
   Upload,
   X,
 } from "lucide-react";
-import {
-  STAND_CATEGORIES,
-  STAND_PAGE_SIZES,
-  STAND_STATUS_FILTERS,
-} from "@/lib/orgConstants";
+import { STAND_PAGE_SIZES, STAND_STATUS_FILTERS } from "@/lib/orgConstants";
 import { OrgStandRow } from "./OrgStandRow";
 import { OrgStandToolsPanels } from "./OrgStandToolsPanels";
 
@@ -18,7 +14,6 @@ export function OrgStandsTab({
   standsList,
   standSearch,
   setStandSearch,
-  categoryFilter,
   setCategoryFilter,
   standStatusFilter = "all",
   setStandStatusFilter,
@@ -35,7 +30,7 @@ export function OrgStandsTab({
   setCsvText,
   importingCsv,
   provisioningUsers,
-  provisionedList,
+  exportableCredentials = [],
   sessionPasswords = {},
   standToolNotice,
   setStandToolNotice,
@@ -48,8 +43,10 @@ export function OrgStandsTab({
   onToggleStand,
   onSaveStand,
   onImportCsv,
-  onProvisionUsers,
-  onDownloadCredentialsCsv,
+  onOpenExportPanel,
+  onDownloadCredentialsExcel,
+  onDownloadCredentialsTxt,
+  onCopyAllCredentials,
 }) {
   const activeStandsCount = standsList.filter(
     (s) => s.status === "active",
@@ -62,7 +59,7 @@ export function OrgStandsTab({
       id: null,
       number: String(nextNum),
       name: "",
-      category: "Merchandising",
+      category: "General",
       contactName: "",
       accessPassword: "",
       status: "active",
@@ -75,7 +72,7 @@ export function OrgStandsTab({
       id: stand.id,
       number: String(stand.number),
       name: stand.name,
-      category: stand.category || "Merchandising",
+      category: "General",
       contactName: stand.contact_name || "",
       accessPassword: "",
       currentPassword:
@@ -107,21 +104,29 @@ export function OrgStandsTab({
             className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-navy-900 px-3 font-mono text-xs font-bold uppercase text-lilac-200 transition hover:text-white"
           >
             <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>CSV</span>
+            <span>Lista</span>
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={onProvisionUsers}
-          disabled={provisioningUsers}
-          className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-pink-400/40 bg-pink-600/20 px-3 font-mono text-xs font-bold uppercase text-pink-300 transition hover:bg-pink-600/30"
-        >
-          <KeyRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>
-            {provisioningUsers ? "..." : `Accesos (${activeStandsCount})`}
-          </span>
-        </button>
+        {standsList.length > 0 ? (
+          <button
+            type="button"
+            disabled={provisioningUsers}
+            onClick={onOpenExportPanel}
+            className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 font-mono text-xs font-bold uppercase transition ${
+              standTool === "credentials"
+                ? "border-ok/60 bg-ok/20 text-ok"
+                : "border-pink-400/45 bg-pink-600/20 text-pink-200 hover:bg-pink-600/30"
+            }`}
+          >
+            <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>
+              {provisioningUsers
+                ? "Generando..."
+                : `Exportar (${activeStandsCount})`}
+            </span>
+          </button>
+        ) : null}
       </div>
 
       {standToolNotice ? (
@@ -152,10 +157,12 @@ export function OrgStandsTab({
         csvText={csvText}
         setCsvText={setCsvText}
         importingCsv={importingCsv}
-        provisionedList={provisionedList}
+        exportableCredentials={exportableCredentials}
         onSaveStand={onSaveStand}
         onImportCsv={onImportCsv}
-        onDownloadCredentialsCsv={onDownloadCredentialsCsv}
+        onDownloadCredentialsExcel={onDownloadCredentialsExcel}
+        onDownloadCredentialsTxt={onDownloadCredentialsTxt}
+        onCopyAllCredentials={onCopyAllCredentials}
       />
 
       {/* Buscador y filtros en 1 tira limpia */}
@@ -164,7 +171,7 @@ export function OrgStandsTab({
           <input
             type="text"
             value={standSearch}
-            placeholder="Buscar stand por nombre o número..."
+            placeholder="Buscar stand por nombre o correo..."
             onChange={(e) => {
               setStandSearch(e.target.value);
               setStandPage(1);
@@ -204,26 +211,6 @@ export function OrgStandsTab({
               {st.label}
             </button>
           ))}
-
-          <span className="mx-1 text-white/15">|</span>
-
-          {STAND_CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => {
-                setCategoryFilter(cat);
-                setStandPage(1);
-              }}
-              className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] font-bold uppercase transition ${
-                categoryFilter === cat
-                  ? "bg-cyan-300 text-navy-950"
-                  : "border border-white/10 bg-navy-900 text-lilac-300 hover:text-white"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
         </div>
       </div>
 
@@ -234,11 +221,9 @@ export function OrgStandsTab({
             <OrgStandRow
               key={stand.id}
               stand={stand}
-              sessionPassword={sessionPasswords[stand.number] || ""}
               updatingStandId={updatingStandId}
               onEditStand={handleEditStand}
               onToggleStand={onToggleStand}
-              onCopyNotice={setStandToolNotice}
             />
           ))
         ) : (
@@ -247,8 +232,8 @@ export function OrgStandsTab({
               <span>
                 Todavía no hay stands cargados en la base de datos. Tocá{" "}
                 <strong className="text-cyan-300">+ Nuevo</strong> o{" "}
-                <strong className="text-white">CSV</strong> para cargar el
-                primero.
+                <strong className="text-white">Lista</strong> para cargar los
+                primeros.
               </span>
             ) : (
               <>
@@ -257,7 +242,7 @@ export function OrgStandsTab({
                   type="button"
                   onClick={() => {
                     setStandSearch("");
-                    setCategoryFilter("Todos");
+                    setCategoryFilter?.("Todos");
                     setStandStatusFilter?.("all");
                     setStandPage(1);
                   }}
@@ -276,7 +261,7 @@ export function OrgStandsTab({
         <span>
           {filteredStands.length > 0
             ? `${standStartIndex + 1}–${standEndIndex} de ${filteredStands.length}`
-            : "0 puestos"}
+            : "0 stands"}
         </span>
 
         {totalStandPages > 1 ? (
