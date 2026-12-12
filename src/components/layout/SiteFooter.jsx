@@ -106,15 +106,6 @@ export function SiteFooter() {
                 </li>
                 <li>
                   <Link
-                    to="/#sorteos"
-                    onClick={(e) => handleSectionLink(e, "#sorteos")}
-                    className="whitespace-nowrap transition hover:text-white"
-                  >
-                    Sorteos
-                  </Link>
-                </li>
-                <li>
-                  <Link
                     to="/#invitados"
                     onClick={(e) => handleSectionLink(e, "#invitados")}
                     className="whitespace-nowrap transition hover:text-white"
