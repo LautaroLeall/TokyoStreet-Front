@@ -214,11 +214,10 @@ export function Hero3DStage() {
                     PASE FESTIVAL · {brand.edition}
                   </p>
                   <p className="text-glow-pink mt-1 whitespace-nowrap font-display text-4xl text-white">
-                    {tickets.priceFormatted}
+                    {tickets.door.priceFormatted}
                   </p>
                   <p className="mt-0.5 text-xs text-lilac-300">
-                    {tickets.currencyNote} · En puerta{" "}
-                    {tickets.door.priceFormatted}
+                    {tickets.door.currencyNote} · Domingo 13/12
                   </p>
                 </div>
 
@@ -247,7 +246,7 @@ export function Hero3DStage() {
                       aria-hidden="true"
                     />
                     <span className="truncate">
-                      Anticipadas: Único canal CREDIMAS (4 suc.)
+                      Venta únicamente en puerta desde 13:00 hs
                     </span>
                   </li>
                 </ul>
