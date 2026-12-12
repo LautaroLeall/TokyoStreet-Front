@@ -249,9 +249,11 @@ export function HeroSection() {
                 <MagneticWrapper className="w-full sm:w-auto">
                   <NeonButton
                     as="a"
-                    href="#concursos"
-                    onClick={(e) => handleAnchorClick(e, "#concursos")}
-                    data-cursor-label="ESCENARIO"
+                    href={hero.secondaryCtas[0].href}
+                    onClick={(e) =>
+                      handleAnchorClick(e, hero.secondaryCtas[0].href)
+                    }
+                    data-cursor-label="HORARIOS"
                     variant="secondary"
                     size="xl"
                     fullWidth
