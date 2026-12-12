@@ -286,10 +286,7 @@ export function ScheduleTimelinePanel() {
         <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3 font-mono text-[11px] md:col-span-5 md:justify-end md:border-l md:border-t-0 md:pl-5 md:pt-0">
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-pink-400/40 bg-navy-950/80 px-2.5 py-1 text-pink-200">
             <Ticket className="h-3.5 w-3.5 text-pink-400" aria-hidden="true" />
-            <span>Anticipada CREDIMAS {tickets.priceFormatted}</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-300/40 bg-navy-950/80 px-2.5 py-1 text-cyan-200">
-            <span>Puerta {tickets.door.priceFormatted}</span>
+            <span>Entrada en puerta {tickets.door.priceFormatted}</span>
           </span>
           <span className="inline-flex items-center rounded-lg border border-ok/40 bg-ok/15 px-2.5 py-1 text-ok">
             Niños hasta 10 años y CUD gratis
