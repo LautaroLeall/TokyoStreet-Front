@@ -127,15 +127,19 @@ function buildHomeGraph(origin, eventConfig) {
         ...(subEvents.length ? { subEvent: subEvents } : {}),
         organizer: { "@id": `${origin}/#organization` },
         offers: [
-          {
-            "@type": "Offer",
-            name: "Entrada Anticipada — CREDIMAS (efectivo o 3 cuotas sin interés)",
-            price: String(eventConfig.tickets?.priceNumber || 6500),
-            priceCurrency: "ARS",
-            availability: "https://schema.org/InStock",
-            validFrom: "2026-11-01T00:00:00-03:00",
-            url: `${origin}/#entradas`,
-          },
+          ...(eventConfig.tickets?.credimas
+            ? [
+                {
+                  "@type": "Offer",
+                  name: "Entrada Anticipada — CREDIMAS (efectivo o 3 cuotas sin interés)",
+                  price: String(eventConfig.tickets?.priceNumber || 6500),
+                  priceCurrency: "ARS",
+                  availability: "https://schema.org/InStock",
+                  validFrom: "2026-11-01T00:00:00-03:00",
+                  url: `${origin}/#entradas`,
+                },
+              ]
+            : []),
           {
             "@type": "Offer",
             name: "Entrada en Puerta — Club Sportivo Floresta (13/12)",
@@ -253,13 +257,15 @@ function buildSitemapXml(origin, eventConfig, lastmod) {
           },
         ]
       : []),
-    ...(eventConfig.giveaways?.items || []).flatMap((g) =>
-      (g.images || []).map((img) => ({
-        loc: `${origin}${img.src}`,
-        title: `${g.badge} ${g.hostHandle} — ${g.prizeHighlight} para Tokyo Street`,
-        caption: img.alt || `${g.title} — ${g.prizeDetail}`,
-      })),
-    ),
+    ...(!eventConfig.giveaways?.closed
+      ? (eventConfig.giveaways?.items || []).flatMap((g) =>
+          (g.images || []).map((img) => ({
+            loc: `${origin}${img.src}`,
+            title: `${g.badge} ${g.hostHandle} — ${g.prizeHighlight} para Tokyo Street`,
+            caption: img.alt || `${g.title} — ${g.prizeDetail}`,
+          })),
+        )
+      : []),
   ];
 
   const homeImages = [
@@ -353,7 +359,7 @@ function buildLlmsTxt(origin, eventConfig) {
   const contestLines = (eventConfig.contests?.items || [])
     .map(
       (c) =>
-        `- ${c.title}: ${c.prizeSummary || c.prizes?.map((p) => `${p.place} ${p.reward || p.amount || ""}`.trim()).join(" / ") || "Premios oficiales"} (${c.status === "closed" ? "Cupos agotados" : "Inscripciones abiertas"})`,
+        `- ${c.title}: ${c.prizeSummary || c.prizes?.map((p) => `${p.place} ${p.reward || p.amount || ""}`.trim()).join(" / ") || "Premios oficiales"} (${c.status === "closed" ? "Inscripciones cerradas" : "Inscripciones abiertas"})`,
     )
     .join("\n");
 
@@ -361,16 +367,26 @@ function buildLlmsTxt(origin, eventConfig) {
     .map((b) => `- ${b.time}: ${b.title}`)
     .join("\n");
 
-  const giveawayLines = (eventConfig.giveaways?.items || [])
-    .map(
-      (g) =>
-        `- ${g.hostHandle} (${g.badge}): ${g.prizeDetail} — ${g.drawDateLabel} (${g.instagramUrl})`,
-    )
-    .join("\n");
+  const giveawayLines = !eventConfig.giveaways?.closed
+    ? (eventConfig.giveaways?.items || [])
+        .map(
+          (g) =>
+            `- ${g.hostHandle} (${g.badge}): ${g.prizeDetail} — ${g.drawDateLabel} (${g.instagramUrl})`,
+        )
+        .join("\n")
+    : "";
 
   const faqLines = (eventConfig.faq?.items || [])
     .map((f) => `- **${f.question}** ${f.answer}`)
     .join("\n");
+
+  const presaleLine = eventConfig.tickets?.credimas
+    ? `  - **Anticipadas:** ${eventConfig.tickets?.priceFormatted || "$6.500"} ARS en CREDIMAS.\n`
+    : "  - **Anticipadas:** Venta anticipada finalizada.\n";
+
+  const giveawaysSection = giveawayLines
+    ? `\n## Sorteos Oficiales de Entradas en Instagram\n${giveawayLines}\n`
+    : "";
 
   return `# Tokyo Street — 3.ª Edición (San Miguel de Tucumán)
 
@@ -381,18 +397,15 @@ function buildLlmsTxt(origin, eventConfig) {
 - **Fecha y Horario:** ${eventConfig.event?.dateLabel || "Domingo 13 de diciembre de 2026"}, ${eventConfig.event?.hoursLabel || "13:00 a 21:00 hs"}
 - **Sede:** ${eventConfig.event?.venue?.name || "Club Sportivo Floresta"} — ${eventConfig.event?.venue?.fullAddress || "Av. Colón 471, San Miguel de Tucumán, Tucumán"}
 - **Entradas:**
-  - **Anticipadas (ÚNICO canal activo): CREDIMAS** al valor de preventa ${eventConfig.tickets?.priceFormatted || "$6.500"} ARS — pago en **efectivo** o **3 cuotas sin interés con Tarjeta Credimas** en las 4 sucursales (San Martín 880 SMT, Av. San Martín 141 Banda del Río Salí, Av. Aconquija 2047 Yerba Buena, San Martín 160 Tafí Viejo; Lun a Vie 08:30–13:30 / Sáb 09:00–13:00).
-  - **Entrada en puerta (13/12):** ${eventConfig.tickets?.door?.priceFormatted || "$8.000"} ARS en boletería del Club Sportivo Floresta.
+${presaleLine}  - **Entrada en puerta (13/12 — único canal disponible):** ${eventConfig.tickets?.door?.priceFormatted || "$8.000"} ARS en boletería del Club Sportivo Floresta desde las 13:00 hs.
   - **Ingresos gratuitos:** Niños de hasta 10 años gratis (acompañados por un adulto responsable) y Personas con CUD vigente gratis (acompañante abona entrada).
+- **Stands:** ${eventConfig.standsCall?.closed ? "Convocatoria cerrada · +70 stands confirmados." : "+70 stands."}
 - **Instagram Oficial:** ${eventConfig.brand?.instagramUrl || "https://www.instagram.com/tokyostreet.tuc/"}
 
 ## Cronograma Oficial (${eventConfig.event?.hoursLabel || "13:00 a 21:00 hs"})
 ${scheduleLines}
 - ${eventConfig.schedule?.bonusNote || "Además, durante todo el evento habrá sorteos y regalitos para los asistentes."}
-
-## Sorteos Oficiales de Entradas en Instagram
-${giveawayLines}
-
+${giveawaysSection}
 ## Páginas Principales
 - [Inicio y Programa Completo](${origin}/)
 - [Pasaporte Digital QR — 15 Sellos](${origin}/pasaporte)
