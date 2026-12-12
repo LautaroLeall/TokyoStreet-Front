@@ -315,8 +315,10 @@ export function LineupSection() {
                         className="inline-flex items-center gap-1.5 whitespace-nowrap text-cyan-300 transition hover:text-pink-400"
                       >
                         <span>
-                          {activeMember.contestId === "canto"
-                            ? "Ver concurso (Cupos agotados)"
+                          {EVENT_CONFIG.contests.items.find(
+                            (c) => c.id === activeMember.contestId,
+                          )?.status === "closed"
+                            ? "Ver concurso (Inscripciones cerradas)"
                             : "Ver concurso e inscripción"}
                         </span>
                         <ArrowRight

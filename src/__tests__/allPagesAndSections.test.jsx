@@ -48,7 +48,6 @@ describe("Verificación Sección por Sección y Página por Página (Landing + L
       "inicio",
       "atractivos",
       "entradas",
-      "sorteos",
       "invitados",
       "concursos",
       "stands",
@@ -63,15 +62,19 @@ describe("Verificación Sección por Sección y Página por Página (Landing + L
       ).not.toBeNull();
     }
 
-    // Datos clave de negocio presentes en la Landing (y 0 referencias a Akarumi)
-    expect(screen.getAllByText(/\$6\.500/).length).toBeGreaterThan(0);
+    // Datos clave de negocio vigentes (solo puerta $8.000 + gratis niños/CUD; sin anticipadas ni sorteos expirados)
     expect(screen.getAllByText(/\$8\.000/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/CREDIMAS/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/CUD vigente/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/@moogalactico/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/@beruluv/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/@tarjetacredimas/i).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/\$6\.500/)).toBeNull();
+    expect(screen.queryByText(/CREDIMAS/i)).toBeNull();
+    expect(screen.queryByText(/@moogalactico/i)).toBeNull();
+    expect(screen.queryByText(/@beruluv/i)).toBeNull();
+    expect(screen.queryByText(/@tarjetacredimas/i)).toBeNull();
     expect(screen.queryByText(/Akarumi/i)).toBeNull();
+    expect(screen.getAllByText(/Convocatoria cerrada/i).length).toBeGreaterThan(
+      0,
+    );
+    expect(screen.queryByText(/Generar solicitud/i)).toBeNull();
     expect(
       screen.getAllByText(/Club Sportivo Floresta/i).length,
     ).toBeGreaterThan(0);
@@ -103,7 +106,7 @@ describe("Verificación Sección por Sección y Página por Página (Landing + L
     ).toBeGreaterThan(0);
   });
 
-  it("ContestsSection muestra los 5 concursos (Canto agotado, Dibujo y K-Pop abiertos)", () => {
+  it("ContestsSection muestra los 5 concursos con todas las inscripciones cerradas (0 botones Inscribirme)", () => {
     render(
       <MemoryRouter>
         <ToastProvider>
@@ -112,12 +115,25 @@ describe("Verificación Sección por Sección y Página por Página (Landing + L
       </MemoryRouter>,
     );
 
-    expect(screen.getByText(/Concurso de Dibujo/i)).toBeInTheDocument();
-    expect(screen.getByText(/Concurso de K-Pop/i)).toBeInTheDocument();
-    expect(screen.getByText(/Concurso Cosplay/i)).toBeInTheDocument();
-    expect(screen.getByText(/Pasarela Cosplay/i)).toBeInTheDocument();
-    expect(screen.getByText(/Concurso de Canto/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/Cupos agotados/i).length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole("heading", { name: /Concurso de Dibujo/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /Concurso de K-Pop/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /Concurso Cosplay/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /Pasarela Cosplay/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /Concurso de Canto/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("button", { name: /Inscripciones cerradas/i }),
+    ).toHaveLength(5);
+    expect(screen.queryByRole("button", { name: /Inscribirme/i })).toBeNull();
   });
 
   it("ScheduleLocationSection abre en Cronograma oficial (13 bloques), filtra actividades y alterna a Cómo llegar", async () => {

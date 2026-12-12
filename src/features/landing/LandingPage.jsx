@@ -34,7 +34,7 @@ export default function LandingPage() {
       <AttractionsSection />
 
       <ScrollKineticRibbon
-        text="TOKYO STREET · ANTICIPADAS CREDIMAS $6.500 · EN PUERTA $8.000 · CRONOGRAMA OFICIAL 13 A 21 HS"
+        text="TOKYO STREET · ENTRADA EN PUERTA $8.000 · CRONOGRAMA OFICIAL 13 A 21 HS · DOMINGO 13/12"
         direction="left"
         stroke="pink"
       />
@@ -51,7 +51,7 @@ export default function LandingPage() {
       <ContestsSection />
 
       <ScrollKineticRibbon
-        text="CONVOCATORIA +70 STANDS · PASAPORTE QR 15 SELLOS · 東京祭"
+        text="+70 STANDS CONFIRMADOS · PASAPORTE QR 15 SELLOS · 東京祭"
         direction="left"
         stroke="pink"
       />

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Award,
+  Calendar,
   Clock,
   Instagram,
   Lock,
@@ -14,9 +15,10 @@ import {
 } from "lucide-react";
 import { EVENT_CONFIG } from "@/content/event.config";
 import { NeonButton } from "@/components/ui/NeonButton";
-import { StaggerGrid, StaggerItem } from "@/components/ui/RevealMotion";
+import { RevealBlock, StaggerGrid, StaggerItem } from "@/components/ui/RevealMotion";
 import { ScrollPushSection } from "@/components/ui/ScrollStage3D";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { scrollToSectionSmooth } from "@/lib/scrollToHero";
 import { ContestInscriptionModal } from "./ContestInscriptionModal";
 
 const CONTEST_ICONS = {
@@ -35,6 +37,9 @@ const CONTEST_ICONS = {
 export function ContestsSection() {
   const { contests } = EVENT_CONFIG;
   const [selectedContest, setSelectedContest] = useState(null);
+  const allClosed =
+    Boolean(contests.allClosed) ||
+    contests.items.every((item) => item.status === "closed");
 
   return (
     <ScrollPushSection id="concursos" accent="cyan">
@@ -47,7 +52,46 @@ export function ContestsSection() {
           showKanji
         />
 
-        <StaggerGrid className="mt-10 divide-y divide-cyan-300/20 border-y border-cyan-300/20">
+        {allClosed ? (
+          <RevealBlock delay={0.05} className="mt-7">
+            <div className="flex flex-col gap-4 rounded-2xl border border-pink-400/40 bg-navy-900/85 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <Lock
+                  className="mt-0.5 h-5 w-5 shrink-0 text-pink-400"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-pink-300">
+                    Inscripciones cerradas · Todos los cupos completos
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-lilac-200 sm:text-sm">
+                    Las 5 competencias ya tienen sus participantes confirmados.
+                    Consultá los horarios para ver cada bloque en vivo en el
+                    escenario principal.
+                  </p>
+                </div>
+              </div>
+
+              <NeonButton
+                as="a"
+                href="#cronograma"
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.history.replaceState(null, "", "#cronograma");
+                  scrollToSectionSmooth("#cronograma");
+                }}
+                variant="secondary"
+                size="md"
+                className="shrink-0"
+              >
+                <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Ver horarios</span>
+              </NeonButton>
+            </div>
+          </RevealBlock>
+        ) : null}
+
+        <StaggerGrid className="mt-8 divide-y divide-cyan-300/20 border-y border-cyan-300/20">
           {contests.items.map((contest, index) => {
             const IconComponent = CONTEST_ICONS[contest.icon] || Trophy;
             const stageNum = String(index + 1).padStart(2, "0");
@@ -192,7 +236,7 @@ export function ContestsSection() {
                           className="h-4 w-4 shrink-0 text-pink-400"
                           aria-hidden="true"
                         />
-                        <span>Cupos agotados</span>
+                        <span>Inscripciones cerradas</span>
                       </NeonButton>
                     ) : contest.status === "upcoming" ? (
                       <NeonButton

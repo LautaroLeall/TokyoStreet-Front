@@ -1,8 +1,6 @@
 import {
   Accessibility,
-  Banknote,
   Clock,
-  CreditCard,
   ExternalLink,
   HeartHandshake,
   Info,
@@ -12,19 +10,18 @@ import {
 } from "lucide-react";
 import { EVENT_CONFIG } from "@/content/event.config";
 import { NeonButton } from "@/components/ui/NeonButton";
-import { RevealBlock, StaggerItem } from "@/components/ui/RevealMotion";
+import { RevealBlock } from "@/components/ui/RevealMotion";
 import { ScrollPushSection } from "@/components/ui/ScrollStage3D";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Tilt3DCard } from "@/components/ui/Tilt3DCard";
 import { TicketGiveawaysSection } from "./components/TicketGiveawaysSection";
 
 /**
- * Sección Entradas — Boleto 3D Comparativo ($6.500 Anticipada CREDIMAS vs $8.000 Puerta),
- * CREDIMAS como único canal activo de anticipadas (efectivo o 3 cuotas sin interés),
- * Entrada en Puerta + Accesos Gratuitos (Menores hasta 10 años y CUD vigente) y Sorteos Oficiales.
+ * Sección Entradas — Boleto 3D oficial de Entrada en Puerta ($8.000)
+ * + Accesos Gratuitos Oficiales (Niños hasta 10 años y Personas con CUD vigente).
  */
 export function TicketsSection() {
-  const { tickets, event, brand } = EVENT_CONFIG;
+  const { tickets, event, brand, giveaways } = EVENT_CONFIG;
 
   return (
     <ScrollPushSection id="entradas" accent="pink">
@@ -36,7 +33,7 @@ export function TicketsSection() {
           showKanji
         />
 
-        {/* OBJETO PRINCIPAL: Boleto Perforado 3D con comparativa Anticipada vs Puerta */}
+        {/* OBJETO PRINCIPAL: Boleto Perforado 3D — Venta únicamente en puerta ($8.000) */}
         <RevealBlock delay={0.05} className="mt-9">
           <Tilt3DCard
             variant="featured"
@@ -54,9 +51,11 @@ export function TicketsSection() {
                       <span className="h-2 w-2 animate-pulse rounded-full bg-pink-400 shadow-glow-pink-sm" />
                       <span>{tickets.stageLabel}</span>
                     </span>
-                    <span className="rounded-md border border-pink-400/40 bg-pink-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-pink-200">
-                      Efectivo o 3 cuotas sin interés
-                    </span>
+                    {tickets.presaleClosedBadge ? (
+                      <span className="rounded-md border border-white/20 bg-navy-950/80 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-lilac-200">
+                        {tickets.presaleClosedBadge}
+                      </span>
+                    ) : null}
                   </div>
                   <span className="whitespace-nowrap font-mono text-xs text-cyan-300/80">
                     ADMISIÓN GENERAL · #{brand.edition.toUpperCase()}
@@ -92,20 +91,18 @@ export function TicketsSection() {
                 </div>
               </div>
 
-              {/* Talón perforado derecho con ambos precios oficiales */}
+              {/* Talón perforado derecho con valor único en puerta */}
               <div className="flex flex-col items-start justify-center border-t border-dashed border-cyan-300/30 bg-navy-950/70 p-6 sm:p-8 lg:col-span-4 lg:items-end lg:border-l lg:border-t-0">
-                <span className="whitespace-nowrap font-mono text-[11px] uppercase tracking-widest text-pink-300">
-                  {tickets.currencyNote}
+                <span className="whitespace-nowrap font-mono text-[11px] uppercase tracking-widest text-cyan-300">
+                  {tickets.door.currencyNote}
                 </span>
                 <p className="text-glow-pink mt-1 whitespace-nowrap font-display text-5xl tracking-tight text-white sm:text-6xl">
-                  {tickets.priceFormatted}
+                  {tickets.door.priceFormatted}
                 </p>
 
                 <div className="mt-3 flex items-center gap-2 rounded-lg border border-cyan-300/30 bg-navy-900/90 px-3 py-1.5 font-mono text-xs">
-                  <span className="text-lilac-300">En puerta (13/12):</span>
-                  <strong className="text-cyan-300">
-                    {tickets.door.priceFormatted}
-                  </strong>
+                  <span className="text-lilac-300">Apertura boletería:</span>
+                  <strong className="text-cyan-300">13:00 hs</strong>
                 </div>
 
                 {/* Código de barras decorativo estilo entrada de concierto */}
@@ -126,114 +123,11 @@ export function TicketsSection() {
           </Tilt3DCard>
         </RevealBlock>
 
-        {/* ÚNICO CANAL ACTIVO DE ANTICIPADAS: CREDIMAS (4 Sucursales · Efectivo o 3 Cuotas sin interés) */}
-        {tickets.credimas ? (
-          <RevealBlock delay={0.08} className="mt-10">
-            <div className="relative overflow-hidden rounded-2xl border-2 border-pink-500/60 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-950 p-6 shadow-glow-pink-sm sm:p-8">
-              <div className="flex flex-col gap-4 border-b border-white/10 pb-6 lg:flex-row lg:items-center lg:justify-between">
-                <div>
-                  <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.16em] text-pink-400">
-                    <CreditCard
-                      className="h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span>{tickets.credimas.badge}</span>
-                  </div>
-                  <h3 className="mt-2 font-display text-2xl uppercase tracking-wide text-white sm:text-3xl">
-                    {tickets.credimas.partnerName} · {tickets.credimas.tagline}
-                  </h3>
-                  <p className="mt-1.5 max-w-2xl text-sm text-lilac-200">
-                    {tickets.credimas.promoDetail}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <div className="inline-flex items-center gap-2 rounded-xl border border-cyan-300/45 bg-cyan-400/15 px-3.5 py-2 text-cyan-200">
-                    <Banknote
-                      className="h-4 w-4 shrink-0 text-cyan-300"
-                      aria-hidden="true"
-                    />
-                    <span className="font-mono text-xs font-bold uppercase">
-                      Efectivo ({tickets.priceFormatted})
-                    </span>
-                  </div>
-                  <div className="inline-flex items-center gap-2 rounded-xl border border-pink-400/60 bg-pink-600/25 px-3.5 py-2 text-white shadow-glow-pink-sm">
-                    <CreditCard
-                      className="h-4 w-4 shrink-0 text-pink-300"
-                      aria-hidden="true"
-                    />
-                    <span className="font-mono text-xs font-bold uppercase">
-                      3 cuotas sin interés
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6">
-                <div className="mb-4 flex items-center gap-2 font-mono text-xs text-cyan-300">
-                  <Clock
-                    className="h-4 w-4 shrink-0 text-cyan-300"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    <strong>Horarios de atención:</strong>{" "}
-                    {tickets.credimas.hours}
-                  </span>
-                </div>
-
-                {/* Grid de las 4 Sucursales */}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {tickets.credimas.branches.map((b, idx) => (
-                    <StaggerItem
-                      key={b.name}
-                      delay={idx * 0.045}
-                      className="h-full"
-                    >
-                      <div className="group flex h-full flex-col justify-between rounded-xl border border-white/10 bg-navy-950/70 p-4 transition hover:border-cyan-300/40 hover:bg-navy-900/80">
-                        <div>
-                          <span className="font-mono text-[10px] font-bold uppercase text-pink-400">
-                            {b.city}
-                          </span>
-                          <h4 className="mt-0.5 font-display text-base font-bold uppercase text-white">
-                            {b.name}
-                          </h4>
-                          <p className="mt-1 flex items-start gap-1.5 text-xs text-lilac-200">
-                            <MapPin
-                              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-300"
-                              aria-hidden="true"
-                            />
-                            <span>{b.address}</span>
-                          </p>
-                        </div>
-
-                        <div className="mt-3.5 border-t border-white/5 pt-3">
-                          <a
-                            href={b.googleMapsUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 font-mono text-[11px] text-cyan-300 transition hover:text-white"
-                          >
-                            <span>Ver en Google Maps</span>
-                            <ExternalLink
-                              className="h-3 w-3"
-                              aria-hidden="true"
-                            />
-                          </a>
-                        </div>
-                      </div>
-                    </StaggerItem>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </RevealBlock>
-        ) : null}
-
         {/* Entrada en Puerta ($8.000) + Ingresos Gratuitos (Niños hasta 10 años y CUD vigente) */}
         <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-0 md:divide-x md:divide-cyan-300/20">
           {/* Bloque 01: Entrada en puerta el día del evento */}
           <RevealBlock
-            delay={0.11}
+            delay={0.09}
             className="flex flex-col justify-between md:pr-10"
           >
             <div>
@@ -299,7 +193,7 @@ export function TicketsSection() {
 
           {/* Bloque 02: Accesos Gratuitos Oficiales */}
           <RevealBlock
-            delay={0.13}
+            delay={0.11}
             className="flex flex-col justify-between md:pl-10"
           >
             <div>
@@ -351,12 +245,14 @@ export function TicketsSection() {
           </RevealBlock>
         </div>
 
-        {/* Bloque de los 3 Sorteos Oficiales de Entradas en Instagram (#sorteos) */}
-        <TicketGiveawaysSection />
+        {/* Sorteos previos en Instagram: se muestran únicamente mientras haya sorteos activos */}
+        {!giveaways?.closed && giveaways?.items?.length > 0 ? (
+          <TicketGiveawaysSection />
+        ) : null}
 
         {/* Nota de alcance */}
         <RevealBlock
-          delay={0.18}
+          delay={0.14}
           className="mt-10 border-t border-white/10 pt-6"
         >
           <div className="flex items-start gap-3 border-l-2 border-white/20 pl-3.5 text-xs leading-relaxed text-lilac-300">

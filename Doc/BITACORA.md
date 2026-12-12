@@ -303,3 +303,14 @@ Registro cronológico de entregas, decisiones de interfaz, optimizaciones y prue
   - Carga masiva directa pegando **1 nombre de stand por línea** (omite automáticamente nombres ya existentes para sumar nuevos lotes sin duplicar).
   - Ocultación de `#número de puesto` y `rubro` en la lista de `/org`, encabezado de `/stand`, mensaje copiable de acceso, sellos Hanko y detalle de `/pasaporte` / `/s/:token`.
   - **Exportador universal de accesos de stands y provisión automática (`standCredentialsExport.js`, `OrgStandToolsPanels.jsx`, `OrgStandsTab.jsx`, `OrgStandRow.jsx`, `useOrgStandsManager.js`, `staffService.js`, `Backend/supabase/config.toml`)**: eliminación de los botones redundantes `Accesos`/`Acceso` en barra y filas para dejar una barra limpia (`+ Nuevo`, `Lista`, `Exportar`); generación automática de cuentas y claves al importar `Lista` y al abrir `Exportar` solo para stands faltantes sin sobrescribir claves existentes; descarga en **Excel nativo (`.xlsx` OOXML sin dependencias externas, encabezado estilizado, autofiltro, fila fija y UTF-8 completo)**, **TXT legible (`.txt`)** y **Copiar todos** para WhatsApp; refresco automático de JWT + extracción detallada de errores Edge Function y configuración `verify_jwt = false` para `admin-create-stand-users` (con validación JWT + rol `org` íntegra dentro de la función).
+
+---
+
+## [2026-12-12] — Modo Víspera / Día del Evento (Cierre de Concursos, Stands, Anticipadas y Sorteos)
+
+- **Entradas únicamente en puerta (`event.config.js`, `TicketsSection.jsx`, `Hero3DStage.jsx`, `LandingPage.jsx`, `ScheduleTimelinePanel.jsx`, `SiteFooter.jsx`)**:
+  - Retiro del canal de anticipadas CREDIMAS (`$6.500`) y de los 3 sorteos previos finalizados (`7/12`, `10/12` y `11/12`); boleto principal y accesos enfocados exclusivamente en **Entrada en puerta (`$8.000` ARS)** el domingo 13/12 desde las 13:00 hs + ingresos gratuitos (niños hasta 10 años y personas con **CUD vigente**, acompañante paga).
+- **Cierre total de Concursos y Convocatoria de Stands (`ContestsSection.jsx`, `StandsSection.jsx`, `LineupSection.jsx`, `HeroSection.jsx`)**:
+  - Los 5 concursos (`Canto`, `Cosplay`, `Pasarela Cosplay`, `K-Pop`, `Dibujo`) pasan a estado **`Inscripciones cerradas`** con banner resumen y acceso rápido al `#cronograma` (sin botones de inscripción ni WhatsApp).
+  - La sección `#stands` reemplaza el configurador de postulación por la vista de **Convocatoria cerrada · +70 stands confirmados**, mostrando rubros de la feria y accesos directos al `/pasaporte` y `#cronograma`.
+  - Botón secundario del Hero redirigido directamente a `#cronograma` (`Ver cronograma oficial`) y actualización completa de FAQ, `index.html`, `viteSeoPlugin.js` (`Schema.org`, `sitemap.xml`, `llms.txt`) y tests automatizados.

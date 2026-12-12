@@ -154,13 +154,13 @@ export const EVENT_CONFIG = {
     liveSubtext:
       "La calle ya está encendida. Recorré los stands y sumá tus 15 sellos.",
     endedBanner: "Edición finalizada",
-    primaryCta: "Ver entradas",
+    primaryCta: "Entradas en puerta",
     passportCta: "Abrir mi Pasaporte",
     secondaryCtas: [
-      { label: "Inscribirme a concurso", href: "#concursos" },
-      { label: "Cronograma oficial", href: "#cronograma" },
-      { label: "Solicitar stand", href: "#stands" },
-      { label: "Sorteos de entradas", href: "#sorteos" },
+      { label: "Ver cronograma oficial", href: "#cronograma" },
+      { label: "Cómo llegar", href: "#ubicacion" },
+      { label: "Invitados y jurados", href: "#invitados" },
+      { label: "Concursos", href: "#concursos" },
     ],
     floatingStats: [
       { value: "+70", label: "Stands", jp: "市" },
@@ -168,16 +168,16 @@ export const EVENT_CONFIG = {
       { value: "15", label: "Sellos QR", jp: "印" },
     ],
     marqueeItems: [
-      "CRONOGRAMA OFICIAL 13 A 21 HS",
-      "ANTICIPADAS CREDIMAS $6.500",
+      "DOMINGO 13 DE DICIEMBRE · 13 A 21 HS",
       "ENTRADA EN PUERTA $8.000",
+      "CLUB SPORTIVO FLORESTA · AV. COLÓN 471",
       "SHOW VOCALOID",
       "ARK · J-ROCK & VISUAL KEI",
       "KIDD.MOI INVITADO",
       "BLOQUES & CONCURSO K-POP",
       "COSPLAY & PASARELA",
       "CONCURSO DE DIBUJO",
-      "+70 STANDS",
+      "+70 STANDS CONFIRMADOS",
       "PASAPORTE 15 SELLOS",
       "CONCURSO DE CANTO",
       "SET DE FOTOS NEÓN",
@@ -258,68 +258,27 @@ export const EVENT_CONFIG = {
     ],
   },
 
-  // F-03: Entradas — Anticipadas exclusivas en CREDIMAS ($6.500) + Puerta ($8.000) + Accesos gratuitos
+  // F-03: Entradas — Únicamente Entrada en Puerta ($8.000) + Accesos gratuitos (venta anticipada finalizada)
   tickets: {
     eyebrow: "Accesos oficiales",
-    title: "Conseguí tu entrada",
-    stageLabel: "Anticipadas · Único canal activo",
-    priceFormatted: "$6.500",
-    priceNumber: 6500,
-    currencyNote: "ARS · Anticipada en CREDIMAS",
-    // ÚNICO CANAL ACTIVO DE VENTA DE ANTICIPADAS: CREDIMAS
-    credimas: {
-      badge: "Único canal activo de anticipadas",
-      partnerName: "CREDIMAS",
-      tagline: "Todo más fácil",
-      highlightPromo: "Efectivo o 3 cuotas sin interés",
-      paymentMethods: [
-        "Efectivo ($6.500)",
-        "3 cuotas sin interés con Tarjeta Credimas",
-      ],
-      promoDetail:
-        "Aboná tu anticipada al valor oficial de preventa ($6.500) en efectivo o en 3 cuotas sin interés con tu Tarjeta Credimas.",
-      hours: "Lunes a Viernes 08:30 a 13:30 hs · Sábados 09:00 a 13:00 hs",
-      kidsFreeLabel: "Niños hasta 10 años gratis",
-      branches: [
-        {
-          name: "Casa Central",
-          city: "San Miguel de Tucumán",
-          address: "San Martín 880, SMT",
-          googleMapsUrl:
-            "https://www.google.com/maps/search/?api=1&query=Credimas+San+Martin+880+San+Miguel+de+Tucuman",
-        },
-        {
-          name: "Banda del Río Salí",
-          city: "Banda del Río Salí",
-          address: "Av. San Martín 141",
-          googleMapsUrl:
-            "https://www.google.com/maps/search/?api=1&query=Credimas+Av+San+Martin+141+Banda+del+Rio+Sali",
-        },
-        {
-          name: "Yerba Buena",
-          city: "Yerba Buena",
-          address: "Av. Aconquija 2047",
-          googleMapsUrl:
-            "https://www.google.com/maps/search/?api=1&query=Credimas+Av+Aconquija+2047+Yerba+Buena",
-        },
-        {
-          name: "Tafí Viejo",
-          city: "Tafí Viejo",
-          address: "San Martín 160",
-          googleMapsUrl:
-            "https://www.google.com/maps/search/?api=1&query=Credimas+San+Martin+160+Tafi+Viejo",
-        },
-      ],
-    },
+    title: "Entradas en puerta",
+    stageLabel: "Venta en puerta · Domingo 13/12",
+    priceFormatted: "$8.000",
+    priceNumber: 8000,
+    currencyNote: "ARS · Boletería del club",
+    presaleClosed: true,
+    presaleClosedBadge: "Anticipadas finalizadas",
+    credimas: null,
     door: {
-      badge: "El día del evento · Domingo 13/12",
+      badge: "Único canal disponible · Domingo 13/12",
       title: "Entrada en puerta",
       priceFormatted: "$8.000",
       priceNumber: 8000,
       currencyNote: "ARS · Boletería del club",
-      savingsNote: "Ahorrás $1.500 comprando anticipada en CREDIMAS",
+      savingsNote:
+        "Venta anticipada finalizada · Abonás directamente al ingresar desde las 13:00 hs.",
       description:
-        "También podés comprar tu entrada directamente en la boletería del club el domingo 13 de diciembre desde la apertura de puertas.",
+        "Conseguí tu entrada directamente en la boletería del Club Sportivo Floresta el domingo 13 de diciembre desde la apertura de puertas.",
       venue: "Club Sportivo Floresta — Av. Colón 471",
       hours: "Domingo 13 de diciembre · desde las 13:00 hs",
     },
@@ -343,116 +302,18 @@ export const EVENT_CONFIG = {
     cudNotice:
       "Personas con CUD vigente ingresan gratis presentando su certificado vigente (el acompañante abona entrada).",
     scopeDisclaimer:
-      "La venta de entradas se realiza únicamente en las 4 sucursales de CREDIMAS (anticipadas a $6.500) y en puerta el día del evento ($8.000). Esta web informa y deriva: no procesa pagos ni emite entradas.",
+      "La venta anticipada finalizó. Las entradas se adquieren únicamente en la boletería del Club Sportivo Floresta el domingo 13 de diciembre ($8.000 ARS). Esta web informa: no procesa pagos ni emite entradas.",
   },
 
-  // Sorteos oficiales de entradas en Instagram previos al 13/12
+  // Sorteos previos en Instagram (ya finalizados antes del 13/12)
   giveaways: {
-    eyebrow: "Sorteos oficiales en Instagram",
-    title: "12 entradas en juego antes del 13/12",
+    closed: true,
+    eyebrow: "Sorteos previos finalizados",
+    title: "Sorteos finalizados",
     subtitle:
-      "Participá gratis en los 3 sorteos oficiales junto a nuestras cuentas aliadas en Instagram y vení acompañado a Tokyo Street.",
+      "Los 3 sorteos previos de entradas en Instagram ya finalizaron.",
     totalTickets: 12,
-    items: [
-      {
-        id: "moogalactico",
-        badge: "Sorteo Express",
-        hostHandle: "@moogalactico",
-        collabHandle: "@tokyostreet.tuc",
-        title: "Moogaláctico × Tokyo Street",
-        prizeHighlight: "2 entradas",
-        prizeDetail: "1 ganador/a · 2 entradas para el festival",
-        drawDateLabel: "Lunes 7 de diciembre",
-        drawShortLabel: "Cierra 7/12",
-        closesIso: "2026-12-07T23:59:59-03:00",
-        instagramUrl: "https://www.instagram.com/moogalactico/",
-        ctaLabel: "Participar en @moogalactico",
-        accent: "cyan",
-        images: [
-          {
-            src: "/promos/sorteo-moogalactico.webp",
-            width: 960,
-            height: 960,
-            label: "Flyer oficial",
-            alt: "Flyer oficial del Sorteo Express de Moogaláctico por 2 entradas para Tokyo Street, cierre lunes 7 de diciembre",
-          },
-        ],
-        steps: [
-          "Dale Me gusta al post oficial del sorteo.",
-          "Seguí a @moogalactico y @tokyostreet.tuc.",
-          "Etiquetá en los comentarios a la persona con la que vas a ir (podés comentar varias veces etiquetando distintos amigos).",
-        ],
-        extraTip:
-          "Extra para sumar chances: compartí la publicación en tus historias y etiquetalos (si tu cuenta es privada, mandá captura por mensaje directo).",
-      },
-      {
-        id: "beruluv",
-        badge: "Sorteo Especial",
-        hostHandle: "@beruluv",
-        collabHandle: "@tokyostreet.tuc",
-        title: "Beruluv × Tokyo Street",
-        prizeHighlight: "6 entradas",
-        prizeDetail: "3 ganadores · 2 entradas para cada uno",
-        drawDateLabel: "Jueves 10 de diciembre",
-        drawShortLabel: "Sortea 10/12",
-        closesIso: "2026-12-10T23:59:59-03:00",
-        instagramUrl: "https://www.instagram.com/beruluv/",
-        ctaLabel: "Participar en @beruluv",
-        accent: "pink",
-        images: [
-          {
-            src: "/promos/sorteo-beruluv-1.webp",
-            width: 768,
-            height: 1024,
-            label: "Portada",
-            alt: "Portada del sorteo oficial de Beruluv y Tokyo Street por 6 entradas (3 ganadores, 2 entradas cada uno)",
-          },
-          {
-            src: "/promos/sorteo-beruluv-2.webp",
-            width: 768,
-            height: 1024,
-            label: "Cómo participar",
-            alt: "Pasos oficiales para participar del sorteo de Beruluv y Tokyo Street el jueves 10 de diciembre",
-          },
-        ],
-        steps: [
-          "Seguí a @beruluv y @tokyostreet.tuc.",
-          "Compartí la publicación del sorteo en tus historias.",
-          "Comentá etiquetando a 1 amigo/a con quien irías al evento.",
-        ],
-        extraTip: null,
-      },
-      {
-        id: "credimas",
-        badge: "Súper Sorteo",
-        hostHandle: "@tarjetacredimas",
-        collabHandle: "Tokyo Street",
-        title: "Tarjeta Credimas × Tokyo Street",
-        prizeHighlight: "4 entradas",
-        prizeDetail: "2 pares de entradas (para vos y un acompañante)",
-        drawDateLabel: "Viernes 11 de diciembre",
-        drawShortLabel: "Sortea 11/12",
-        closesIso: "2026-12-11T23:59:59-03:00",
-        instagramUrl: "https://www.instagram.com/tarjetacredimas/",
-        ctaLabel: "Participar en @tarjetacredimas",
-        accent: "cyan",
-        images: [
-          {
-            src: "/promos/sorteo-credimas.webp",
-            width: 819,
-            height: 1024,
-            label: "Flyer oficial",
-            alt: "Flyer oficial del Súper Sorteo de Tarjeta Credimas por 2 pares de entradas para Tokyo Street el 11 de diciembre",
-          },
-        ],
-        steps: [
-          "Seguí a @tarjetacredimas en Instagram.",
-          "Mencioná en los comentarios a la persona con la que irías.",
-          "Compartí la publicación en tus historias y etiquetá a @tarjetacredimas.",
-        ],
-        extraTip: null,
-      },
-    ],
+    items: [],
   },
 
   /**
@@ -632,14 +493,15 @@ export const EVENT_CONFIG = {
     ],
   },
 
-  // F-04: Cartelera de concursos e inscripciones
+  // F-04: Cartelera de concursos (todas las inscripciones cerradas para esta 3.ª edición)
   contests: {
-    eyebrow: "Subí al escenario",
-    title: "Concursos e inscripciones",
+    allClosed: true,
+    eyebrow: "Escenario principal · Inscripciones cerradas",
+    title: "Concursos oficiales",
     subtitle:
-      "Consultá las bases, jurados oficiales, premios en efectivo y canales de inscripción para subir al escenario de Tokyo Street.",
+      "Todas las inscripciones de la 3.ª edición ya se encuentran cerradas con cupos completos. Conocé los jurados, los premios en efectivo ($800.000+) y disfrutá cada competencia en escenario.",
     whatsappDisclaimer:
-      "Las inscripciones de Cosplay se coordinan con Jony Cosplay, y K-Pop y Dibujo con Sahra Luna vía formulario web y WhatsApp oficial. Canto cuenta con cupos agotados.",
+      "Las inscripciones para todos los concursos (Canto, Cosplay General, Pasarela Cosplay, K-Pop y Dibujo) están cerradas con cupos completos para esta 3.ª edición.",
     items: [
       {
         id: "canto",
@@ -659,7 +521,7 @@ export const EVENT_CONFIG = {
           "Inscripciones cerradas · Cupos completos para esta edición.",
           "Exclusivo para participantes de 13 años en adelante.",
           "Destinado a amateurs (no profesionales ni profesores de canto).",
-          "Temática Anime o cultura geek · Se requiere entrada al evento.",
+          "Temática Anime o cultura geek · Bloque 18:00 hs en escenario.",
         ],
         jurorContacts: ["mickySan", "pola"],
         jurorDisplay: "Micky-San y Pola",
@@ -680,7 +542,8 @@ export const EVENT_CONFIG = {
         icon: "sparkles",
         title: "Concurso Cosplay",
         badge: "Performance & Confección",
-        status: "open",
+        status: "closed",
+        closed: true,
         prizes: [
           { place: "1.º lugar", reward: "$150.000 + Diploma" },
           { place: "2.º lugar", reward: "$50.000 + Diploma" },
@@ -688,9 +551,9 @@ export const EVENT_CONFIG = {
         minAge: null,
         minAgeError: "",
         requirements: [
-          "Demostrá tu creatividad, dedicación y puesta en escena.",
+          "Inscripciones cerradas · Cupos completos para esta edición.",
           "Evaluado en escenario por el jurado oficial de Cosplay.",
-          "Inscripciones vía WhatsApp o Instagram @Jony_cosplay.",
+          "Competencia en vivo a las 19:30 hs en escenario principal.",
         ],
         jurorContacts: ["jonyCosplay"],
         jurorDisplay: "Jony Cosplay y Robin",
@@ -715,7 +578,8 @@ export const EVENT_CONFIG = {
         icon: "award",
         title: "Pasarela Cosplay",
         badge: "Desfile en escenario",
-        status: "open",
+        status: "closed",
+        closed: true,
         prizes: [
           { place: "1.º lugar", reward: "$50.000 + Diploma" },
           { place: "2.º lugar", reward: "Diploma" },
@@ -723,9 +587,9 @@ export const EVENT_CONFIG = {
         minAge: null,
         minAgeError: "",
         requirements: [
-          "Ideal para lucir todo tu talento y traje en pasarela.",
-          "Abierto a todos los estilos dentro de la temática del festival.",
-          "Inscripciones vía WhatsApp o Instagram @Jony_cosplay.",
+          "Inscripciones cerradas · Cupos completos para esta edición.",
+          "Desfile en vivo de trajes, caracterización y utilería.",
+          "Bloque oficial a las 19:00 hs en escenario principal.",
         ],
         jurorContacts: ["jonyCosplay"],
         jurorDisplay: "Jony Cosplay y Robin",
@@ -750,7 +614,8 @@ export const EVENT_CONFIG = {
         icon: "music",
         title: "Concurso de K-Pop",
         badge: "Grupal & Solista · Dance",
-        status: "open",
+        status: "closed",
+        closed: true,
         prizes: [
           { place: "Grupal 1.º", reward: "$100.000 + Diploma" },
           { place: "Grupal 2.º", reward: "$50.000 + Diploma" },
@@ -760,10 +625,9 @@ export const EVENT_CONFIG = {
         minAge: null,
         minAgeError: "",
         requirements: [
-          "¿Tenés un grupo o sos solista? Demostrá tu talento.",
-          "Inscripción coordinada por  WhatsApp con Sahra Luna.",
-          "Para participar es obligatorio contar con entrada al evento.",
-          "Evaluado en escenario por Ivy, Sabb y Lucy.",
+          "Inscripciones cerradas · Cupos completos para esta edición.",
+          "Competencias Solista (16:00 hs) y Grupal (16:30 hs) en escenario.",
+          "Evaluado en escenario por Ivy, Sabb y Lucy (Quantum).",
         ],
         jurorContacts: ["sahraLuna"],
         jurorDisplay: "Ivy, Sabb y Lucy (Quantum)",
@@ -786,7 +650,8 @@ export const EVENT_CONFIG = {
         icon: "palette",
         title: "Concurso de Dibujo",
         badge: "Temática libre · Ilustración",
-        status: "open",
+        status: "closed",
+        closed: true,
         prizes: [
           { place: "1.º lugar", reward: "$100.000 + Diploma" },
           { place: "2.º lugar", reward: "$50.000 + Diploma" },
@@ -794,10 +659,9 @@ export const EVENT_CONFIG = {
         minAge: null,
         minAgeError: "",
         requirements: [
-          "Temática libre · ¡Demostrá tu talento, técnica y creatividad!",
-          "No importa si recién empezás o si ya llevás años dibujando.",
+          "Inscripciones cerradas · Cupos completos para esta edición.",
+          "Temática libre · Ilustración tradicional y técnica creativa.",
           "Evaluado por el ilustrador y caricaturista Martín Cancino.",
-          "Inscripción coordinada por WhatsApp con Sahra Luna",
         ],
         jurorContacts: ["sahraLuna"],
         jurorDisplay: "Martín Cancino",
@@ -823,12 +687,15 @@ export const EVENT_CONFIG = {
     ],
   },
 
-  // F-05: Convocatoria y configurador interactivo de stands
+  // F-05: Convocatoria de stands (cerrada con cupos completos para la 3.ª edición)
   standsCall: {
-    eyebrow: "Convocatoria emprendedores",
-    title: "Postulá tu stand en Tokyo Street",
+    closed: true,
+    eyebrow: "Feria oficial · Convocatoria cerrada",
+    title: "+70 stands confirmados",
     subtitle:
-      "Armá tu credencial de solicitud en 3 pasos y consultá disponibilidad para sumarte a los +70 puestos y al circuito del Pasaporte QR.",
+      "La convocatoria de emprendedores para la 3.ª edición ya cerró con cupos completos. Recorré todos los puestos el domingo 13/12 y sumá tus 15 sellos en el Pasaporte QR.",
+    closedNotice:
+      "Todos los puestos de esta 3.ª edición ya fueron asignados. Si querés postular tu emprendimiento para futuras ediciones, seguí nuestras redes oficiales.",
     categories: [
       "Gastronomía",
       "Ilustración",
@@ -1189,7 +1056,7 @@ export const EVENT_CONFIG = {
         id: "entradas-compra",
         question: "¿Cómo compro mi entrada y cuánto cuesta?",
         answer:
-          "Las entradas anticipadas tienen un valor de preventa de $6.500 ARS y se venden únicamente en las 4 sucursales de CREDIMAS (San Martín 880 SMT, Av. San Martín 141 Banda del Río Salí, Av. Aconquija 2047 Yerba Buena y San Martín 160 Tafí Viejo), abonando en efectivo o en 3 cuotas sin interés con Tarjeta Credimas. El domingo 13 de diciembre también habrá entradas en puerta a $8.000 ARS en Club Sportivo Floresta.",
+          "La venta anticipada finalizó. Las entradas se adquieren únicamente en puerta el domingo 13 de diciembre a $8.000 ARS en la boletería del Club Sportivo Floresta (Av. Colón 471), desde las 13:00 hs.",
       },
       {
         id: "menores-gratis",
@@ -1205,10 +1072,9 @@ export const EVENT_CONFIG = {
       },
       {
         id: "concursos-confirmacion",
-        question:
-          "¿Completar el formulario en la web ya me inscribe a un concurso?",
+        question: "¿Siguen abiertas las inscripciones a los concursos?",
         answer:
-          "El formulario ordena tus datos y abre una conversación de WhatsApp con el mensaje listo para el jurado correspondiente. Debés enviar el mensaje, y tu inscripción queda confirmada cuando el jurado o la organización te respondan aceptándola.",
+          "No, las inscripciones para todos los concursos de la 3.ª edición (Canto, Cosplay General, Pasarela Cosplay, K-Pop y Dibujo) se encuentran cerradas con cupos completos. Podés disfrutar de todas las competencias y shows en el escenario según el cronograma oficial.",
       },
       {
         id: "pasaporte-funcionamiento",
@@ -1224,9 +1090,9 @@ export const EVENT_CONFIG = {
       },
       {
         id: "stands-reserva",
-        question: "Soy emprendedor/a, ¿cómo pido un stand?",
+        question: "¿Todavía se puede pedir un stand?",
         answer:
-          "Completá el configurador de la sección Stands eligiendo tu rubro para enviar la consulta directa al WhatsApp de reservas (381) 333-2116 o por Instagram a @tokyostreet.tuc. Los cupos son limitados y la asignación definitiva la realiza la organización.",
+          "No, la convocatoria de stands para la 3.ª edición ya cerró con más de 70 puestos confirmados. Seguí a @tokyostreet.tuc en Instagram para enterarte cuando abra la convocatoria de la próxima edición.",
       },
       {
         id: "transporte-como-llegar",
