@@ -15,9 +15,9 @@ Aplicación web SPA **Mobile-First + Escena 3D Cyber-Tokyo** desarrollada en **R
    - **Portada `100dvh` + Escena WebGL 3D persistente:** cuenta regresiva sincronizada (`before` / `live` / `ended`), escenario 3D doble cara en escritorio y coreografía de profundidad al hacer scroll.
    - **7 atractivos principales** con tótem holográfico 3D interactivo.
    - **10 invitados especiales y jurados oficiales:** selector 3D interactivo (`ARK`, `Kidd.Moi`, `Quantum` — Ivy, Sabb y Lucy —, `Jony Cosplay`, `Robin`, `Micky-San`, `Pola` y **Martín Cancino**) con filtros por disciplina y visor de flyer completo.
-   - **Entradas y Sorteos Oficiales:** **CREDIMAS** como único canal activo de anticipadas al valor de preventa (`$6.500` en efectivo o 3 cuotas sin interés en 4 sucursales), **entrada en puerta `$8.000`**, ingresos gratuitos para niños hasta 10 años y personas con **CUD vigente** (acompañante paga), más bloque de **3 sorteos oficiales en Instagram** (`@moogalactico`, `@beruluv` y `@tarjetacredimas`, 12 entradas en juego) con vigencia automática por fecha y visor HD.
-   - **5 Competencias oficiales (`$800.000+` en premios):** Cosplay General, Pasarela Cosplay, K-Pop, Dibujo (temática libre · jurado Martín Cancino) y Canto (cupos agotados), con preinscripción validada en tiempo real y envío directo a `wa.me`.
-   - **Convocatoria de Stands:** configurador guiado en 3 pasos con validaciones estrictas, credencial 3D en vivo y envío directo a `wa.me`.
+   - **Entradas en Puerta:** venta únicamente en puerta el domingo 13/12 (**`$8.000` ARS** desde las 13:00 hs en boletería del Club Sportivo Floresta; venta anticipada y sorteos previos finalizados), más ingresos gratuitos para niños hasta 10 años y personas con **CUD vigente** (acompañante paga).
+   - **5 Competencias oficiales (`$800.000+` en premios):** Cosplay General, Pasarela Cosplay, K-Pop, Dibujo (jurado Martín Cancino) y Canto — **todas las inscripciones cerradas con cupos completos**.
+   - **Feria de Stands:** **convocatoria cerrada** con **+70 stands confirmados** adheridos al circuito del Pasaporte QR.
    - **Cronograma Oficial (13:00–21:00 hs · 13 bloques con filtros, modo en vivo y flyer HD), Ubicación y Transporte (Líneas 3, 10, 18 + Corredor Mate de Luna), Galería 2.ª edición, FAQ y 404 3D autónomo.**
    - **Fuente única de contenido:** [`src/content/event.config.js`](./src/content/event.config.js).
 
