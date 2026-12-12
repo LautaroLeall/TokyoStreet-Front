@@ -76,7 +76,7 @@ describe("Auditoría Integral de Producción — SEO, Rapidez, Activos, Limpieza
       expect(jsonLd.startDate).toBe("2026-12-13T13:00:00-03:00");
       expect(jsonLd.location.name).toBe("Club Sportivo Floresta");
       expect(Array.isArray(jsonLd.offers)).toBe(true);
-      expect(jsonLd.offers.map((o) => o.price)).toEqual(["6500", "8000", "0"]);
+      expect(jsonLd.offers.map((o) => o.price)).toEqual(["8000", "0"]);
       expect(jsonLd.offers[0].url).toBe(
         "https://tokyo-street-3va.vercel.app/#entradas",
       );
@@ -170,15 +170,13 @@ describe("Auditoría Integral de Producción — SEO, Rapidez, Activos, Limpieza
       }
 
       expect(EVENT_CONFIG.schedule.blocks).toHaveLength(13);
-      expect(EVENT_CONFIG.giveaways.items).toHaveLength(3);
+      expect(EVENT_CONFIG.giveaways.closed).toBe(true);
+      expect(EVENT_CONFIG.standsCall.closed).toBe(true);
+      expect(
+        EVENT_CONFIG.contests.items.every((c) => c.status === "closed"),
+      ).toBe(true);
 
-      const promoFiles = [
-        EVENT_CONFIG.schedule.flyer.src,
-        ...EVENT_CONFIG.giveaways.items.flatMap((g) =>
-          g.images.map((img) => img.src),
-        ),
-      ];
-      expect(promoFiles).toHaveLength(5);
+      const promoFiles = [EVENT_CONFIG.schedule.flyer.src];
       for (const rel of promoFiles) {
         const abs = path.join(PUBLIC_ROOT, rel.replace(/^\//, ""));
         expect(fs.existsSync(abs), `Falta flyer promo: ${rel}`).toBe(true);
@@ -257,12 +255,8 @@ describe("Auditoría Integral de Producción — SEO, Rapidez, Activos, Limpieza
         (n) => n["@type"] === "Festival",
       );
       expect(festivalNode.performer).toHaveLength(10);
-      expect(festivalNode.offers).toHaveLength(3);
-      expect(festivalNode.offers.map((o) => o.price)).toEqual([
-        "6500",
-        "8000",
-        "0",
-      ]);
+      expect(festivalNode.offers).toHaveLength(2);
+      expect(festivalNode.offers.map((o) => o.price)).toEqual(["8000", "0"]);
       expect(festivalNode.subEvent).toHaveLength(13);
       expect(festivalNode.location.geo["@type"]).toBe("GeoCoordinates");
 
@@ -278,21 +272,20 @@ describe("Auditoría Integral de Producción — SEO, Rapidez, Activos, Limpieza
       );
       expect(distSitemap).toContain("jurado-dibujo-martin.webp");
       expect(distSitemap).toContain("cronograma-oficial.webp");
-      expect(distSitemap).toContain("sorteo-beruluv-1.webp");
+      expect(distSitemap).not.toContain("sorteo-beruluv-1.webp");
 
       const distLlms = fs.readFileSync(path.join(distRoot, "llms.txt"), "utf8");
       expect(distLlms).toContain("Tokyo Street");
       expect(distLlms).toContain("Martín Cancino");
       expect(distLlms).not.toContain("undefined");
       expect(distLlms).not.toMatch(/akarumi/i);
+      expect(distLlms).not.toContain("$6.500");
       expect(distLlms).toContain("$150.000");
-      expect(distLlms).toContain("$6.500");
       expect(distLlms).toContain("$8.000");
       expect(distLlms).toContain("CUD");
       expect(distLlms).toContain("Show Vocaloid");
-      expect(distLlms).toContain("@beruluv");
-      expect(distLlms).toContain("@moogalactico");
-      expect(distLlms).toContain("@tarjetacredimas");
+      expect(distLlms).toContain("Inscripciones cerradas");
+      expect(distLlms).toContain("Convocatoria cerrada");
 
       for (const route of [
         { file: "pasaporte.html", path: "/pasaporte", mustInclude: "HowTo" },
