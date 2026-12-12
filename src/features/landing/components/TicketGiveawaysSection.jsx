@@ -49,7 +49,7 @@ export function TicketGiveawaysSection() {
     return () => window.clearInterval(id);
   }, []);
 
-  if (!giveaways?.items?.length) return null;
+  if (giveaways?.closed || !giveaways?.items?.length) return null;
 
   const activeModalItem = modalState
     ? giveaways.items.find((g) => g.id === modalState.id) || null
